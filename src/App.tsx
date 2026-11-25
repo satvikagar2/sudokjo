@@ -25,7 +25,7 @@ export default function App() {
       <aside className="slip">
         <span className="seal">S</span>
         <p className="lead">Sudokjo</p>
-        <p>Phase 0 is done. Open Claude Code and run <code>/resume</code>.</p>
+        <p>Phase 1 (engine) is done. Open Claude Code and run <code>/kickoff</code>.</p>
       </aside>
     </main>
   )

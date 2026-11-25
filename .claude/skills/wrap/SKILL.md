@@ -8,5 +8,5 @@ description: Session closer. Use when a session's work passes /test. Updates doc
 4. `git add -A && git commit -m "<phase>: <what changed>"`. Push only if the user says so.
 5. Reply with exactly:
    - what was done (≤ 3 bullets)
-   - the next prompt to paste after /clear, in a code block
+   - the next prompt to paste after /clear (starting with `/kickoff`), in a code block
    - "Run /clear now."

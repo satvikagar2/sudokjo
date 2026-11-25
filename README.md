@@ -22,7 +22,7 @@ Live: `https://<your-username>.github.io/sudokjo/` (after Phase 0 setup below)
    If you name the repo something else, change `base` in `vite.config.ts` to match.
 
 ## Session routine (Claude Code)
-`/clear` → `/resume` → paste/approve the task → `/test` → `/wrap` → `/clear`.
+`/clear` → `/kickoff` → paste/approve the task → `/test` → `/wrap` → `/clear`.
 One phase per session. Sonnet by default; Opus for Phase 1 and Phase 4 if it stalls.
 
 ## Scripts
