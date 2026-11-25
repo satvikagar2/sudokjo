@@ -1,0 +1,37 @@
+/* Lacquer & Paper — see .claude/skills/design-system */
+:root {
+  --lacquer: #12100e;
+  --lacquer-2: #1c1916;
+  --lacquer-edge: #2b2622;
+  --paper: #efe6d6;
+  --paper-shade: #d9cdb8;
+  --ink: #221d18;
+  --ink-blue: #2f4b6e;
+  --vermilion: #d9432a;
+  --jade: #6e9e86;
+  --gold: #c49a45;
+  --text: #e9dfcf;
+  --text-dim: #a39886;
+
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-ui: 'Schibsted Grotesk', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 72px;
+
+  --radius-tile: 3px;
+  --radius-tray: 14px;
+  --gap-cell: 2px;
+  --gap-box: 6px;
+
+  --shadow-tray: 0 30px 80px -20px rgb(0 0 0 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.04);
+  --shadow-given: inset 0 1px 2px rgb(0 0 0 / 0.18);
+
+  --dur-fast: 140ms; --dur-med: 220ms; --dur-slow: 420ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur-med: 0ms; --dur-slow: 0ms; }
+}

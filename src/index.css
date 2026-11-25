@@ -1,0 +1,11 @@
+@import './styles/tokens.css';
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+html, body, #root { height: 100%; }
+body {
+  background: radial-gradient(120% 80% at 30% 10%, var(--lacquer-2), var(--lacquer) 60%);
+  color: var(--text);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; }
