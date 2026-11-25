@@ -20,6 +20,7 @@ Hosted free on GitHub Pages. Optional AI chat via a Cloudflare Worker (Phase 5).
 - The board is DOM (crisp text, accessible). 3D is decoration behind/around it, lazy-loaded.
 - Animate only `transform` and `opacity`. Respect `prefers-reduced-motion`.
 - No new dependencies without saying why in one line and getting a yes.
+- Windows: run npm/vitest via PowerShell, not Git Bash (drive-letter casing loads vitest twice).
 
 ## Stack
 Vite + React 19 + TypeScript (strict) · Zustand (state) · Motion (`motion/react`, springs) ·
@@ -33,7 +34,7 @@ Cells are indexed 0–80 in code (`i = r*9 + c`, 0-based). Everything shown to t
 ## File Map (update in /wrap — path · one-line purpose)
 - `CLAUDE.md` · this file
 - `PLAN.md` · phases, checklists, "Done when"
-- `vite.config.ts` · base `/sudokjo/` for Pages + vitest config
+- `vite.config.ts` · base `/sudokjo/` for Pages + vitest projects: `unit` (npm test) and `slow` (*.slow.test.ts, npm run test:slow)
 - `.github/workflows/deploy.yml` · build + deploy to GitHub Pages on push to main
 - `.claude/skills/*` · session protocol + spec skills
 - `src/main.tsx` · entry
@@ -54,14 +55,15 @@ Cells are indexed 0–80 in code (`i = r*9 + c`, 0-based). Everything shown to t
 - `src/engine/check.ts` · wrongEntries, badNotes, conflicts
 - `src/engine/grade.ts` · grade(puzzle): level, hardest, score, usage; techniqueRank
 - `src/engine/generate.ts` · carve (symmetric pairs, level-capped) + climb (local search) → generate(rng, level)
+- `src/engine/generate.slow.test.ts` · 20-puzzle + Expert-timing generator checks (test:slow only)
 - `src/engine/testing.ts` · test-only helpers for hand-made candidate grids
 - `scripts/gen-bank.ts` · `npm run gen:bank [-- n]` → public/puzzles.json (Node ≥ 22.18, not yet run)
 
 ## State Log (newest first, max 8 lines, each ≤ 1 line)
+- Phase 1 close: slow tests split out (npm test ~7 s), CI runs both. Bank STILL missing: user must run `npm run gen:bank`.
 - Phase 1 engine done except bank not generated (run `npm run gen:bank`). 63 tests green; START + XY fixtures pass.
 - Decision: engine imports use `.ts` extensions so gen-bank runs on plain `node` (no tsx dependency).
 - Decision: generator adds a local-search climb; greedy carving alone gave ~0% Hard. Hard ≈ 2–3 s/puzzle, Expert ≈ 0.3 s.
 - Decision: grade ranks by ladder order, not weight (hiddenPair and nakedTriple both weigh 3).
 - Env: run npm via PowerShell; Git Bash's path casing loads vitest twice ("reading 'config'").
-- Skill `resume` renamed to `kickoff`; old `.claude/skills/resume/` and stray `techniques/wrappers.ts` need manual delete.
 - Phase 0 done: scaffold, tokens, fixtures, Pages workflow, skills. Next: Phase 1 engine.
