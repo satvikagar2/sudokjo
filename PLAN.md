@@ -8,15 +8,15 @@ Each phase ends with `/test` then `/wrap`. Stretch ideas go in "Later", never in
 - [x] Tokens, fixtures, Pages workflow, CLAUDE.md, skills
 
 ## Phase 1 — Engine (skill: hint-engine) · Opus recommended
-- [ ] `grid.ts`: parse/serialise 81-char strings, units, peers, bitmask candidates
-- [ ] `solver.ts`: fast backtracking solver + `countSolutions(grid, limit=2)`
-- [ ] `techniques/*`: full house, hidden single, naked single, pointing, claiming, naked/hidden pair,
+- [x] `grid.ts`: parse/serialise 81-char strings, units, peers, bitmask candidates
+- [x] `solver.ts`: fast backtracking solver + `countSolutions(grid, limit=2)`
+- [x] `techniques/*`: full house, hidden single, naked single, pointing, claiming, naked/hidden pair,
       naked/hidden triple, X-wing, XY-wing, swordfish — each returns `Step | null`
-- [ ] `nextStep(state)`: tries techniques in ladder order, returns the easiest step
-- [ ] `hints.ts`: four hint levels per step (nudge, reason, show, answer) as structured data + text
-- [ ] `explainCells(state, cells)`: answers "how do I choose between these?" (locked sets etc.)
-- [ ] `check.ts`: wrong digit vs solution, user pencil marks that delete the true digit
-- [ ] `grade.ts` + `generate.ts`: difficulty = hardest technique needed; generator with symmetry
+- [x] `nextStep(state)`: tries techniques in ladder order, returns the easiest step
+- [x] `hints.ts`: four hint levels per step (nudge, reason, show, answer) as structured data + text
+- [x] `explainCells(state, cells)`: answers "how do I choose between these?" (locked sets etc.)
+- [x] `check.ts`: wrong digit vs solution, user pencil marks that delete the true digit
+- [x] `grade.ts` + `generate.ts`: difficulty = hardest technique needed; generator with symmetry
 - [ ] `scripts/gen-bank.ts` → `public/puzzles.json` (≥ 40 per level: Easy/Medium/Hard/Expert)
 - Done when: `npm test` green incl. fixtures; START solves by logic alone; XY-wing fixture passes.
 

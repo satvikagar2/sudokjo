@@ -41,6 +41,27 @@ Cells are indexed 0–80 in code (`i = r*9 + c`, 0-based). Everything shown to t
 - `src/index.css` · global reset, imports tokens
 - `src/styles/tokens.css` · design tokens (colours, type, spacing, motion)
 - `src/engine/fixtures.ts` · real puzzle states + expected deductions for tests
+- `src/engine/types.ts` · Grid, Cands, EngineState, Step, TechniqueId, Focus, Level
+- `src/engine/grid.ts` · parse/serialise, UNITS/PEERS/CELL_UNITS, bitmask helpers, candidatesFromGrid
+- `src/engine/notation.ts` · cellName r#c#, parseCell, boxNumber, focusName, list phrasing
+- `src/engine/rng.ts` · mulberry32 + shuffle (only randomness in the engine)
+- `src/engine/solver.ts` · backtracking solve, countSolutions(limit=2), randomSolution(rng)
+- `src/engine/state.ts` · createState (computes solution), applyStep, blankState
+- `src/engine/techniques/*.ts` · one finder per technique; shared util/subsets/fish; index = LADDER, weights, levels, names
+- `src/engine/nextStep.ts` · nextStep (easiest step or NO_STEP), solveByLogic
+- `src/engine/hints/` · templates.ts (4 texts per technique), phrases.ts, hint.ts (buildHint/hintLadder data)
+- `src/engine/explainCells.ts` · decided / lockedSet / notYet answers for selected cells
+- `src/engine/check.ts` · wrongEntries, badNotes, conflicts
+- `src/engine/grade.ts` · grade(puzzle): level, hardest, score, usage; techniqueRank
+- `src/engine/generate.ts` · carve (symmetric pairs, level-capped) + climb (local search) → generate(rng, level)
+- `src/engine/testing.ts` · test-only helpers for hand-made candidate grids
+- `scripts/gen-bank.ts` · `npm run gen:bank [-- n]` → public/puzzles.json (Node ≥ 22.18, not yet run)
 
 ## State Log (newest first, max 8 lines, each ≤ 1 line)
+- Phase 1 engine done except bank not generated (run `npm run gen:bank`). 63 tests green; START + XY fixtures pass.
+- Decision: engine imports use `.ts` extensions so gen-bank runs on plain `node` (no tsx dependency).
+- Decision: generator adds a local-search climb; greedy carving alone gave ~0% Hard. Hard ≈ 2–3 s/puzzle, Expert ≈ 0.3 s.
+- Decision: grade ranks by ladder order, not weight (hiddenPair and nakedTriple both weigh 3).
+- Env: run npm via PowerShell; Git Bash's path casing loads vitest twice ("reading 'config'").
+- Skill `resume` renamed to `kickoff`; old `.claude/skills/resume/` and stray `techniques/wrappers.ts` need manual delete.
 - Phase 0 done: scaffold, tokens, fixtures, Pages workflow, skills. Next: Phase 1 engine.
