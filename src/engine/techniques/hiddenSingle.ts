@@ -4,12 +4,14 @@ import { PEERS, UNITS, unitFocus } from '../grid.ts'
 import type { EngineState, Step, Technique } from '../types.ts'
 import { cellsWithDigit, makeStep, roles, unitHasDigit } from './util.ts'
 
-function inUnit(s: EngineState, u: number): Step | null {
+/** First hidden single in unit `u` (optionally only one landing on `onlyCell`). */
+export function hiddenSingleInUnit(s: EngineState, u: number, onlyCell?: number): Step | null {
   for (let d = 1; d <= 9; d++) {
     if (unitHasDigit(s, u, d)) continue
     const cells = cellsWithDigit(s, u, d)
     if (cells.length !== 1) continue
     const target = cells[0]
+    if (onlyCell !== undefined && target !== onlyCell) continue
     return makeStep('hiddenSingle', {
       placements: [{ cell: target, digit: d }],
       focus: [unitFocus(u)],
@@ -37,7 +39,7 @@ function blockers(s: EngineState, u: number, d: number, target: number): number[
 
 export const hiddenSingleBox: Technique = (s) => {
   for (let u = 18; u < 27; u++) {
-    const step = inUnit(s, u)
+    const step = hiddenSingleInUnit(s, u)
     if (step) return step
   }
   return null
@@ -45,7 +47,7 @@ export const hiddenSingleBox: Technique = (s) => {
 
 export const hiddenSingleLine: Technique = (s) => {
   for (let u = 0; u < 18; u++) {
-    const step = inUnit(s, u)
+    const step = hiddenSingleInUnit(s, u)
     if (step) return step
   }
   return null
