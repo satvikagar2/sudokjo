@@ -32,7 +32,7 @@ export async function installPaperTexture(): Promise<void> {
     ctx.drawImage(img, 0, 0)
     const style = document.createElement('style')
     style.dataset.texture = 'paper'
-    style.textContent = `.tray, .tile-body { background-image: url(${canvas.toDataURL('image/png')}); }`
+    style.textContent = `.tray, .tile-body, .coach-paper { background-image: url(${canvas.toDataURL('image/png')}); }`
     document.head.append(style)
   } catch {
     // no texture: plain newsprint colour still looks right

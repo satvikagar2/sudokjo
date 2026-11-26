@@ -1,4 +1,5 @@
-// Tool keys: Notes · Auto (auto notes) · Erase · Undo · Redo · Hint (primary) · Coach (portrait).
+// Tool keys: Notes · Auto (auto notes) · Erase · Undo · Redo · Coach (portrait: opens the sheet).
+// Hint lives in the coach panel's chips (and the H key).
 import { motion } from 'motion/react'
 import { useGame } from '../state/gameStore.ts'
 import { useUi } from '../state/uiStore.ts'
@@ -11,7 +12,7 @@ export function ToolKeys() {
   const canRedo = useGame((s) => (s.game?.future.length ?? 0) > 0 && s.game?.status === 'playing')
   const won = useGame((s) => s.game?.status === 'won')
   const autoNotes = useGame((s) => s.game?.autoNotes ?? false)
-  const { toggleNoteMode, erase, undo, redo, hint } = useGame.getState()
+  const { toggleNoteMode, erase, undo, redo } = useGame.getState()
   const coachOpen = useUi((s) => s.coachOpen)
   const { t } = useSprings()
   const tap = { whileTap: { y: 2 }, transition: t(SPRING.press) }
@@ -39,19 +40,6 @@ export function ToolKeys() {
       </motion.button>
       <motion.button type="button" className="key" onClick={redo} disabled={!canRedo} {...tap}>
         Redo <span className="key-hint">Ctrl Y</span>
-      </motion.button>
-      <motion.button
-        type="button"
-        className="key tools-hint"
-        data-primary
-        onClick={() => {
-          hint()
-          useUi.getState().setCoachOpen(true)
-        }}
-        disabled={won}
-        {...tap}
-      >
-        Hint <span className="key-hint">H</span>
       </motion.button>
       <motion.button
         type="button"

@@ -3,6 +3,8 @@
 // Ctrl/Cmd+Z undo · Ctrl/Cmd+Y or Ctrl/Cmd+Shift+Z redo · N toggles notes · A auto notes · H hint · P pause ·
 // Esc deselects.
 import { useEffect } from 'react'
+import { askHint } from '../state/coachActions.ts'
+import { useCoach } from '../state/coachStore.ts'
 import { useGame } from '../state/gameStore.ts'
 import { useUi } from '../state/uiStore.ts'
 
@@ -49,7 +51,7 @@ export function handleKey(e: KeyboardEvent): boolean {
       s.toggleNoteMode()
       return true
     case 'h':
-      s.hint()
+      askHint()
       return true
     case 'p':
       s.setPaused(!s.paused)
@@ -58,7 +60,8 @@ export function handleKey(e: KeyboardEvent): boolean {
       s.setAutoNotes(!s.game.autoNotes)
       return true
     case 'escape':
-      s.select(-1)
+      if (useCoach.getState().picking) useCoach.getState().endPick()
+      else s.select(-1)
       return true
   }
   return false

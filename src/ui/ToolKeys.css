@@ -12,13 +12,10 @@
   line-height: 1.15;
   white-space: nowrap;
 }
-.tools-hint {
-  grid-column: 1 / -1;
-}
 
 @media (orientation: portrait), (max-width: 639px) {
   .tools {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: var(--space-1);
   }
   .tools .key {
@@ -28,8 +25,5 @@
   }
   .tools .key-hint {
     display: none;
-  }
-  .tools-hint {
-    grid-column: auto;
   }
 }

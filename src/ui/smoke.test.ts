@@ -28,7 +28,8 @@ describe('render smoke', () => {
     expect(html).toContain('aria-label="r1c6, 1"') // a given
     expect(html).toContain('aria-label="r1c1, empty, notes 4"')
     expect(html).toContain('Enter 9,')
-    expect(html).toContain('Stuck? Press Hint.')
+    expect(html).toContain('Stuck? Ask for a hint')
+    for (const chip of ['Hint', 'Why?', 'How do I choose?', 'Check my work']) expect(html).toContain(chip)
   })
 
   it('hint level 3 lifts roles and the coach shows the show-level text', () => {

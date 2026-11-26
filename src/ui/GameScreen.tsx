@@ -9,7 +9,7 @@ import { useGame } from '../state/gameStore.ts'
 import { useProgress } from '../state/progressStore.ts'
 import { useUi } from '../state/uiStore.ts'
 import { Board } from './Board.tsx'
-import { CoachCard } from './CoachCard.tsx'
+import { CoachPanel } from './CoachPanel.tsx'
 import { FinishKey } from './FinishKey.tsx'
 import { GameMenu } from './GameMenu.tsx'
 import './GameScreen.css'
@@ -106,7 +106,7 @@ export function GameScreen({ onHome, onNext }: { onHome?: () => void; onNext?: (
               aria-label="Close coach"
               onClick={() => useUi.getState().setCoachOpen(false)}
             />
-            <CoachCard
+            <CoachPanel
               step={step}
               level={hintLevel}
               won={won}

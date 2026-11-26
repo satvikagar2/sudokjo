@@ -7,6 +7,7 @@
 import { AnimatePresence, motion, useAnimate } from 'motion/react'
 import { memo, useCallback, useEffect, useMemo, useRef } from 'react'
 import { cellName } from '../engine/notation.ts'
+import { useCoach } from '../state/coachStore.ts'
 import { useFx } from '../state/fxStore.ts'
 import { digitAt, isGiven } from '../state/game.ts'
 import { useGame } from '../state/gameStore.ts'
@@ -88,6 +89,12 @@ export const Tile = memo(function Tile({ i }: { i: number }) {
       data-conflict={conflict || undefined}
       data-lifted={lifted || undefined}
       onPointerDown={() => {
+        const coach = useCoach.getState()
+        // "How do I choose?": taps pick empty cells instead of selecting
+        if (coach.picking) {
+          if (!digit) coach.togglePick(i)
+          return
+        }
         select(i)
         press()
       }}

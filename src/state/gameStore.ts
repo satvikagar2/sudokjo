@@ -45,7 +45,10 @@ type GameStore = {
   toggleNoteMode: () => void
   undo: () => void
   redo: () => void
+  /** One rung deeper on the hint ladder; at level 4 applies the step. */
   hint: () => void
+  /** Jump down the ladder to `level` (never back up). */
+  hintTo: (level: G.HintLevel) => void
   reset: () => void
   reveal: () => void
   setAutoNotes: (on: boolean) => void
@@ -171,12 +174,25 @@ export const useGame = create<GameStore>()(
         toggleNoteMode: () => update((g) => G.setNoteMode(g, !g.noteMode)),
         undo: () => update(G.undo),
         redo: () => update(G.redo),
-        hint: () =>
-          run((g) => {
-            if (g.status !== 'playing') return { game: g, events: [] }
-            if (g.hintLevel < 4) return { game: C.deepenHint(g), events: [] }
-            return G.applyStep(g, stepFor(g))
-          }),
+        hint: () => {
+          const g = get().game
+          if (!g || g.status !== 'playing') return
+          if (g.hintLevel < 4) get().hintTo((g.hintLevel + 1) as G.HintLevel)
+          else run((x) => G.applyStep(x, stepFor(x)))
+        },
+        hintTo: (level) => {
+          const g = get().game
+          if (!g || blocked() || g.status !== 'playing' || g.hintLevel >= level) return
+          let next = g
+          while (next.hintLevel < level) next = C.deepenHint(next)
+          set({ game: next })
+          // the ladder names the technique at level 2: that counts as one coached use (seals)
+          if (g.hintLevel < 2 && level >= 2) {
+            const step = stepFor(g)
+            if (step.technique !== 'none')
+              useStats.getState().record({ type: 'technique', id: step.technique, at: Date.now() })
+          }
+        },
         reset: () => {
           update(C.reset)
           set({ clockLast: null })

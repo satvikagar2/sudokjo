@@ -10,6 +10,7 @@ import { BoxMarks, EdgeLabels, track } from './BoardLabels.tsx'
 import { SPRING, useSprings } from './motion.ts'
 import { TILT } from './tilt.ts'
 import { Tile } from './Tile.tsx'
+import { useCoachPainter } from './useCoachPainter.ts'
 import { useGridPainter } from './useGridPainter.ts'
 import { useTilt } from './useTilt.ts'
 
@@ -21,6 +22,7 @@ export function Board({ boxes = [] }: { boxes?: readonly number[] }) {
   const { angle, won } = useTilt()
   const grid = useRef<HTMLDivElement>(null)
   useGridPainter(grid)
+  useCoachPainter(grid)
   const { t } = useSprings()
   const always = useProgress((s) => s.settings.showLabels)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
