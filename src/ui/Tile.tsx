@@ -59,6 +59,9 @@ export const Tile = memo(function Tile({ i }: { i: number }) {
   const shakeSeq = useFx((s) => (s.shake.cells.includes(i) ? s.shake.seq : 0))
   // Solve: revealed digits drop in one by one (only for the latest plan).
   const revealDelay = useFx((s) => (s.reveal.seq === s.last ? s.reveal.delays[i] : -1))
+  // Coach placement (hint applied): the digit soaks in with an ink bloom instead of dropping.
+  // Same handler as the game update, so React batches both: the digit mounts already knowing.
+  const inkSeq = useFx((s) => (s.ink.seq === s.last && s.ink.cells.includes(i) ? s.ink.seq : 0))
 
   useEffect(() => {
     if (pressSeq) press()
@@ -105,16 +108,30 @@ export const Tile = memo(function Tile({ i }: { i: number }) {
         <div className="tile-wave" ref={wave}>
           <div className="tile-body" ref={body}>
             {reduced && <span className="tile-pulse" aria-hidden ref={pulse} />}
+            {inkSeq > 0 && digit > 0 && !reduced && (
+              <motion.span
+                key={inkSeq}
+                className="tile-ink"
+                aria-hidden
+                initial={{ scale: 0.3, opacity: 0.55 }}
+                animate={{ scale: 1.15, opacity: 0 }}
+                transition={SPRING.bloom}
+              />
+            )}
             <AnimatePresence initial={false}>
               {digit ? (
                 <motion.span
                   key={digit}
                   className="tile-digit"
-                  initial={{ scale: 1.35, y: -4, opacity: 0 }}
+                  initial={inkSeq ? { scale: 0.9, y: 4, opacity: 0 } : { scale: 1.35, y: -4, opacity: 0 }}
                   animate={{ scale: 1, y: 0, opacity: 1 }}
                   exit={{ scale: 1.2, opacity: 0, transition: t(SPRING.digitOut) }}
                   transition={t(
-                    revealDelay > 0 ? { ...SPRING.digitIn, delay: revealDelay / 1000 } : SPRING.digitIn,
+                    inkSeq
+                      ? SPRING.inkIn
+                      : revealDelay > 0
+                        ? { ...SPRING.digitIn, delay: revealDelay / 1000 }
+                        : SPRING.digitIn,
                   )}
                 >
                   {digit}

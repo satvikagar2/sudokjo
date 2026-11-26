@@ -21,6 +21,9 @@ export const SPRING = {
   tilt: spring(170, 24), // ~300 ms ease to the engaged angle
   settle: spring(80, 18), // board flattening after completion
   strike: spring(300, 30),
+  strikeOut: spring(120, 26), // applied elimination: struck mark sinks and fades (~0.5 s, no overshoot)
+  inkIn: spring(200, 26), // coach-placed digit soaks in: fade + settle, no bounce
+  bloom: { duration: 0.55, ease: [0.2, 0.7, 0.3, 1] } as Transition, // ink spreading under it
 } as const
 
 export const INSTANT: Transition = { duration: 0 }

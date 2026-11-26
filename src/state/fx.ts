@@ -100,17 +100,20 @@ export type FxPlan = {
   /** delays: worm start per cell (unit) or launch per cell (complete); rain only for complete */
   wave: { delays: number[]; kind: WaveKind; rain?: number[] } | null
   reveal: number[] | null
+  /** cells whose digit the coach placed: ink-in instead of the drop-in */
+  ink: number[]
   complete: boolean
 }
 
 export function planFx(events: GameEvent[]): FxPlan {
-  const plan: FxPlan = { press: [], shake: [], wave: null, reveal: null, complete: false }
+  const plan: FxPlan = { press: [], shake: [], wave: null, reveal: null, ink: [], complete: false }
   const units: { unit: number; origin: number }[] = []
   for (const e of events) {
     if (e.kind === 'press') plan.press.push(e.cell)
     else if (e.kind === 'conflict') plan.shake.push(e.cell)
     else if (e.kind === 'unit') units.push(e)
     else if (e.kind === 'reveal') plan.reveal = revealDelays(e.cells)
+    else if (e.kind === 'ink') plan.ink.push(...e.cells)
     else if (e.kind === 'complete') {
       plan.complete = true
       const tl = solveTimeline(e.origin)

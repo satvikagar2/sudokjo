@@ -50,6 +50,8 @@ export type GameEvent =
   | { kind: 'unit'; unit: number; origin: number }
   | { kind: 'complete'; origin: number }
   | { kind: 'reveal'; cells: number[] }
+  /** digits the coach placed (hint level 4 applied): they ink in instead of dropping */
+  | { kind: 'ink'; cells: number[] }
 
 export type Result = { game: GameState; events: GameEvent[] }
 
@@ -242,6 +244,7 @@ export function applyStep(g: GameState, step: Step): Result {
     for (const p of PEERS[cell]) notes[p] &= ~(1 << digit)
     events.push({ kind: 'place', cell, digit })
   }
+  if (step.placements.length > 0) events.push({ kind: 'ink', cells: step.placements.map((p) => p.cell) })
   for (const { cell, digit } of step.eliminations) {
     coachElims[cell] |= 1 << digit
     notes[cell] &= ~(1 << digit)

@@ -142,6 +142,16 @@ describe('game: misc', () => {
     // the coach moves on instead of repeating itself
     expect(stepFor(r.game)).not.toEqual(step)
   })
+  it('coach placements ink in; eliminations-only steps emit no ink', () => {
+    const g = fresh()
+    const step = stepFor(g)
+    const r1c1 = parseCell('r1c1') // empty in START, solution 4
+    const place = { ...step, placements: [{ cell: r1c1, digit: 4 }], eliminations: [] }
+    const ink = applyStep(g, place).events.find((e) => e.kind === 'ink')
+    expect(ink).toEqual({ kind: 'ink', cells: [r1c1] })
+    const elimOnly = { ...step, placements: [], eliminations: [{ cell: r1c1, digit: 1 }] }
+    expect(applyStep(g, elimOnly).events.some((e) => e.kind === 'ink')).toBe(false)
+  })
   it('coach ignores wrong player digits', () => {
     const g = input(at(fresh(), 'r1c1'), 5).game // wrong
     expect(stepFor(g)).toEqual(stepFor(fresh()))

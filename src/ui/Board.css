@@ -231,6 +231,20 @@
   background: var(--gold);
   border-radius: 50%;
 }
+/* coach placement: ink spreading under the digit (Tile.tsx; only transform/opacity animate) */
+.tile-ink {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--ink-blue) 45%, transparent) 0%,
+    color-mix(in srgb, var(--ink-blue) 18%, transparent) 55%,
+    transparent 72%
+  );
+}
 /* reduced-motion stand-in for the worm: a brief brightening (span exists only with reduced motion) */
 .tile-pulse {
   position: absolute;

@@ -36,6 +36,13 @@ describe('worm path', () => {
   })
 })
 
+describe('coach placement', () => {
+  it('collects ink cells; player input has none', () => {
+    expect(planFx([{ kind: 'place', cell: 3, digit: 5 }, { kind: 'ink', cells: [3] }]).ink).toEqual([3])
+    expect(planFx([{ kind: 'place', cell: 3, digit: 5 }]).ink).toEqual([])
+  })
+})
+
 describe('solve sequence', () => {
   it('launches nearest-first from the last cell, then rains every tile down once', () => {
     const tl = solveTimeline(40)
