@@ -5,6 +5,7 @@ import type { AnimationPlaybackControls, DOMKeyframesDefinition, Transition } fr
 import { useEffect, type RefObject } from 'react'
 import { SOLVE, SOLVE_TOTAL_MS, WORM } from '../state/fx.ts'
 import { useFx } from '../state/fxStore.ts'
+import { inFrames } from './frameBatch.ts'
 import { SPRING } from './motion.ts'
 
 type Animate = (el: Element, kf: DOMKeyframesDefinition, t?: Transition) => AnimationPlaybackControls
@@ -26,29 +27,40 @@ const T = (z: number, sc: number, rx = 0, rz = 0, sy = 1) =>
   `translateZ(${z}px) scale(${sc}) rotateX(${rx}deg) rotate(${rz}deg) scaleY(${sy})`
 const REST_T = T(0, 1)
 
+/** Subscribes imperatively (no React render of the 81 tiles when a wave starts). */
 export function useWave(i: number, refs: Refs, animate: Animate, reduced: boolean): void {
-  const seq = useFx((st) => (st.wave.delays[i] >= 0 ? st.wave.seq : 0))
-
   useEffect(() => {
-    if (!seq) return
-    const { delays, kind, rain } = useFx.getState().wave
-    if (reduced) {
-      const p = refs.pulse.current
-      if (p) animate(p, { opacity: [0, 0.8, 0] }, { duration: 0.4 })
-      return
+    let stop: (() => void) | undefined
+    const unsub = useFx.subscribe((st, prev) => {
+      if (st.wave.seq === prev.wave.seq) return
+      stop?.()
+      stop = st.wave.delays[i] >= 0 ? playWave(i, refs, animate, reduced) : undefined
+    })
+    return () => {
+      unsub()
+      stop?.()
     }
-    const tile = refs.root.current
-    const el = refs.wave.current
-    const sh = refs.shadow.current
-    if (!tile || !el || !sh) return
-    const start = delays[i]
-    // Every tile in the wave is promoted together at the start and released together at the end:
-    // one layer-tree change each way instead of one per tile per frame (profiled: Paint/Layerize).
-    tile.dataset.anim = kind
-    const end = kind === 'complete' ? SOLVE_TOTAL_MS : Math.max(...delays) + WORM.upMs + WORM_SETTLE_MS
-    const release = setTimeout(() => delete tile.dataset.anim, end)
-    let alive = true
+  }, [reduced, animate, i, refs])
+}
 
+function playWave(i: number, refs: Refs, animate: Animate, reduced: boolean): (() => void) | undefined {
+  const { delays, kind, rain } = useFx.getState().wave
+  if (reduced) {
+    const p = refs.pulse.current
+    if (p) animate(p, { opacity: [0, 0.8, 0] }, { duration: 0.4 })
+    return
+  }
+  const tile = refs.root.current
+  const el = refs.wave.current
+  const sh = refs.shadow.current
+  if (!tile || !el || !sh) return
+  // Every tile in the wave is promoted together at the start and released together at the end:
+  // one layer-tree change each way instead of one per tile per frame (profiled: Paint/Layerize).
+  tile.dataset.anim = kind
+  const end = kind === 'complete' ? SOLVE_TOTAL_MS : Math.max(...delays) + WORM.upMs + WORM_SETTLE_MS
+  const release = setTimeout(() => delete tile.dataset.anim, end)
+  let alive = true
+  const run = (start: number) => {
     if (kind === 'unit') {
       const up: Transition = { duration: s(WORM.upMs), ease: EASE_OUT, delay: s(start) }
       const top = T(WORM.lift, WORM.scale, WORM.tiltX)
@@ -62,7 +74,7 @@ export function useWave(i: number, refs: Refs, animate: Animate, reduced: boolea
       // layers for little gain.
       const rot = ((i * 37) % 13) - 6 // small, fixed "random" tilt per tile
       const top = T(SOLVE.lift, SOLVE.scale, 0, rot)
-      const fallDelay = Math.max(0, s(rain[i] - start - SOLVE.launchMs))
+      const fallDelay = Math.max(0, s(rain[i] - delays[i] - SOLVE.launchMs))
       animate(el, { transform: [REST_T, top] }, { duration: s(SOLVE.launchMs), ease: EASE_OUT, delay: s(start) })
         .finished.then(
           () =>
@@ -72,10 +84,15 @@ export function useWave(i: number, refs: Refs, animate: Animate, reduced: boolea
         )
         .then(() => alive && animate(el, { transform: [T(0, 1, 0, 0, 0.9), REST_T] }, SPRING.squish).finished)
     }
-    return () => {
-      alive = false
-      clearTimeout(release)
-      delete tile.dataset.anim
-    }
-  }, [seq, reduced, animate, i, refs])
+  }
+  // Animations start in batches (≤ 12 per frame, earliest first); the wait comes off the delay.
+  const cancel = inFrames(delays[i], (waited) => {
+    if (alive) run(Math.max(0, delays[i] - waited))
+  })
+  return () => {
+    alive = false
+    cancel()
+    clearTimeout(release)
+    delete tile.dataset.anim
+  }
 }

@@ -3,7 +3,7 @@
 import { useMemo } from 'react'
 import { hintMarkup } from '../engine/hints/templates.ts'
 import { boxesIn } from '../engine/markup.ts'
-import { nextStep } from '../engine/nextStep.ts'
+import { NO_STEP, nextStep } from '../engine/nextStep.ts'
 import { engineStateOf } from '../state/coach.ts'
 import { useGame } from '../state/gameStore.ts'
 import { useProgress } from '../state/progressStore.ts'
@@ -43,8 +43,9 @@ export function GameScreen({ onHome, onNext }: { onHome?: () => void; onNext?: (
   const { step, state } = useMemo(() => {
     if (!entries || !coachElims || !givens || !solution) return { step: null, state: null }
     const st = engineStateOf({ entries, coachElims, givens, solution })
-    return { step: nextStep(st), state: st }
-  }, [entries, coachElims, givens, solution])
+    // won: skip the ladder (it still walks every finder on a full board: ~11 ms on the winning frame)
+    return { step: won ? NO_STEP : nextStep(st), state: st }
+  }, [entries, coachElims, givens, solution, won])
 
   const view = useMemo(
     () => (step && state && hintLevel >= 3 && !won ? buildHintView(step, state) : null),

@@ -75,6 +75,10 @@ function recordWin(g: GameState): void {
   }))
 }
 
+const nextFrame = (fn: () => void) =>
+  // two rAFs: a callback queued during an input task still runs in that same frame
+  typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => requestAnimationFrame(() => fn())) : fn()
+
 const later = (fn: () => void) =>
   typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 0)
 
@@ -91,8 +95,12 @@ export const useGame = create<GameStore>()(
         if (!g || (!force && blocked())) return
         const r = fn(g)
         if (r.game !== g) set({ game: r.game })
-        if (r.game.status === 'won' && g.status !== 'won') recordWin(r.game)
-        useFx.getState().emit(r.events)
+        const justWon = r.game.status === 'won' && g.status !== 'won'
+        if (justWon) recordWin(r.game)
+        // The winning move's frame already re-renders the board (won state); the solve wave
+        // starts on the next frame so the two costs never share one.
+        if (justWon) nextFrame(() => useFx.getState().emit(r.events))
+        else useFx.getState().emit(r.events)
       }
       return {
         game: null,
