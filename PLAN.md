@@ -32,11 +32,11 @@ Each phase ends with `/test` then `/wrap`. Stretch ideas go in "Later", never in
 
 ## Phase 3 — Coach (skill: hint-engine + design-system)
 - [x] Coach slip beside board (bottom sheet on mobile)
-- [ ] Hint ladder button: each press goes one level deeper; level 3 highlights roles on the board
+- [x] Hint ladder button: each press goes one level deeper; level 3 highlights roles on the board
 - [ ] Animated eliminations (candidate struck through, then fades) and placement
-- [ ] Quick chips: "Hint", "Why?", "How do I choose?" (select cells first), "Check my work"
-- [ ] Technique glossary: one card per technique with a mini animated example
-- [ ] Mistake handling: tells region, not cell, unless asked twice
+- [x] Quick chips: "Hint", "Why?", "How do I choose?" (select cells first), "Check my work"
+- [x] Technique glossary: one card per technique with a mini animated example
+- [x] Mistake handling: tells region, not cell, unless asked twice
 - Done when: replaying this chat's puzzle, the coach gives the same hints I got from Claude.
 
 ## Phase 4 — 3D + motion (skill: motion-3d) · Opus if needed
