@@ -1,0 +1,74 @@
+.game {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) var(--space-7);
+}
+.game-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-6);
+}
+.game-mark,
+.game-home {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+}
+.game-home {
+  min-height: 40px;
+}
+.game-meta {
+  display: flex;
+  gap: var(--space-4);
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.timer {
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+.game-main {
+  display: grid;
+  grid-template-columns: minmax(0, 640px) 320px;
+  justify-content: center;
+  align-items: start;
+  gap: var(--space-8);
+}
+.game-board {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-6);
+}
+.game-side {
+  display: grid;
+  gap: var(--space-6);
+  padding-top: var(--space-5);
+}
+
+@media (max-width: 960px) {
+  .game-main {
+    grid-template-columns: minmax(0, 640px);
+    gap: var(--space-5);
+  }
+  .game-side {
+    padding-top: 0;
+  }
+  /* on narrow screens the tool keys sit right under the pad, coach below */
+  .game-side .tools {
+    order: -1;
+  }
+}
+@media (max-width: 700px) {
+  .game {
+    padding-top: var(--space-3);
+  }
+  .game-top {
+    margin-bottom: var(--space-4);
+  }
+  .game-board {
+    gap: var(--space-4);
+  }
+}

@@ -1,0 +1,69 @@
+// Global keys while a game is on screen.
+// Arrows move (wrap) · 1–9 enter · Shift+digit or N-mode = pencil mark · Backspace/Delete/0 erase ·
+// Ctrl/Cmd+Z undo · Ctrl/Cmd+Y or Ctrl/Cmd+Shift+Z redo · N toggles notes · H hint · Esc deselects.
+import { useEffect } from 'react'
+import { useGame } from '../state/gameStore.ts'
+
+const MOVES: Record<string, [number, number]> = {
+  ArrowUp: [-1, 0],
+  ArrowDown: [1, 0],
+  ArrowLeft: [0, -1],
+  ArrowRight: [0, 1],
+}
+
+export function handleKey(e: KeyboardEvent): boolean {
+  const s = useGame.getState()
+  if (!s.game) return false
+  const mod = e.ctrlKey || e.metaKey
+  const key = e.key.toLowerCase()
+  if (mod && key === 'z') {
+    if (e.shiftKey) s.redo()
+    else s.undo()
+    return true
+  }
+  if (mod && key === 'y') {
+    s.redo()
+    return true
+  }
+  if (mod || e.altKey) return false
+  const digit = /^(?:Digit|Numpad)([0-9])$/.exec(e.code)
+  if (digit) {
+    const d = Number(digit[1])
+    if (d === 0) s.erase()
+    else s.input(d, e.shiftKey ? true : undefined)
+    return true
+  }
+  const mv = MOVES[e.key]
+  if (mv) {
+    s.move(mv[0], mv[1])
+    return true
+  }
+  switch (key) {
+    case 'backspace':
+    case 'delete':
+      s.erase()
+      return true
+    case 'n':
+      s.toggleNoteMode()
+      return true
+    case 'h':
+      s.hint()
+      return true
+    case 'escape':
+      s.select(-1)
+      return true
+  }
+  return false
+}
+
+export function useKeyboard(): void {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target
+      if (t instanceof HTMLElement && t.closest('input, textarea, select, [contenteditable="true"]')) return
+      if (handleKey(e)) e.preventDefault()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+}

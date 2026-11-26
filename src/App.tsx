@@ -1,10 +1,10 @@
-// App shell. (Step 1: board only, on the START puzzle. Home + persistence come next.)
+// App shell. (Until the home screen lands: straight into the START puzzle.)
 import { MotionConfig } from 'motion/react'
 import { useEffect } from 'react'
 import './App.css'
 import { START, START_SOLUTION } from './engine/fixtures.ts'
 import { useGame } from './state/gameStore.ts'
-import { Board } from './ui/Board.tsx'
+import { GameScreen } from './ui/GameScreen.tsx'
 
 const DEMO = { id: 'start', level: 'medium' as const, puzzle: START, solution: START_SOLUTION, score: 0, hardest: '' }
 
@@ -15,7 +15,7 @@ export function App() {
   }, [])
   return (
     <MotionConfig reducedMotion="user">
-      <main className="app">{hasGame && <Board />}</main>
+      <div className="app">{hasGame && <GameScreen />}</div>
     </MotionConfig>
   )
 }

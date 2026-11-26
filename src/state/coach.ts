@@ -6,7 +6,9 @@ import { nextStep } from '../engine/nextStep.ts'
 import type { EngineState, Step } from '../engine/types.ts'
 import { givenAt, type GameState } from './game.ts'
 
-export function engineStateOf(g: GameState): EngineState {
+export type CoachInput = Pick<GameState, 'givens' | 'solution' | 'entries' | 'coachElims'>
+
+export function engineStateOf(g: CoachInput): EngineState {
   const solution = parseGrid(g.solution)
   const grid = Uint8Array.from({ length: 81 }, (_, i) => {
     const d = givenAt(g, i) || g.entries[i]
@@ -17,4 +19,4 @@ export function engineStateOf(g: GameState): EngineState {
   return { grid, cands, solution }
 }
 
-export const stepFor = (g: GameState): Step => nextStep(engineStateOf(g))
+export const stepFor = (g: CoachInput): Step => nextStep(engineStateOf(g))

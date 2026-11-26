@@ -68,8 +68,9 @@ export function newGame(p: BankPuzzle): GameState {
   }
 }
 
-export const isGiven = (g: GameState, i: number): boolean => g.givens[i] !== '.'
-export const givenAt = (g: GameState, i: number): number => (isGiven(g, i) ? Number(g.givens[i]) : 0)
+type Givens = Pick<GameState, 'givens'>
+export const isGiven = (g: Givens, i: number): boolean => g.givens[i] !== '.'
+export const givenAt = (g: Givens, i: number): number => (isGiven(g, i) ? Number(g.givens[i]) : 0)
 export const digitAt = (g: GameState, i: number): number => givenAt(g, i) || g.entries[i]
 
 /** Givens + entries as an engine Grid. */

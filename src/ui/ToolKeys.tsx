@@ -1,0 +1,34 @@
+// Tool keys: Notes · Erase · Undo · Redo · Hint (primary). Shortcut shown on each cap.
+import { motion } from 'motion/react'
+import { useGame } from '../state/gameStore.ts'
+import { SPRING, useSprings } from './motion.ts'
+import './ToolKeys.css'
+
+export function ToolKeys() {
+  const noteMode = useGame((s) => s.game?.noteMode ?? false)
+  const canUndo = useGame((s) => (s.game?.past.length ?? 0) > 0 && s.game?.status === 'playing')
+  const canRedo = useGame((s) => (s.game?.future.length ?? 0) > 0 && s.game?.status === 'playing')
+  const won = useGame((s) => s.game?.status === 'won')
+  const { toggleNoteMode, erase, undo, redo, hint } = useGame.getState()
+  const { t } = useSprings()
+  const tap = { whileTap: { y: 2 }, transition: t(SPRING.press) }
+  return (
+    <div className="tools" role="group" aria-label="Tools">
+      <motion.button type="button" className="key" aria-pressed={noteMode} onClick={toggleNoteMode} {...tap}>
+        Notes <span className="key-hint">N</span>
+      </motion.button>
+      <motion.button type="button" className="key" onClick={erase} disabled={won} {...tap}>
+        Erase <span className="key-hint">⌫</span>
+      </motion.button>
+      <motion.button type="button" className="key" onClick={undo} disabled={!canUndo} {...tap}>
+        Undo <span className="key-hint">Ctrl Z</span>
+      </motion.button>
+      <motion.button type="button" className="key" onClick={redo} disabled={!canRedo} {...tap}>
+        Redo <span className="key-hint">Ctrl Y</span>
+      </motion.button>
+      <motion.button type="button" className="key tools-hint" data-primary onClick={hint} disabled={won} {...tap}>
+        Hint <span className="key-hint">H</span>
+      </motion.button>
+    </div>
+  )
+}

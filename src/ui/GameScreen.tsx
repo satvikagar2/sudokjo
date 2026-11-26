@@ -1,0 +1,68 @@
+// Game screen: tilted board + pad on the left, coach card + tool keys on the right.
+import { useMemo } from 'react'
+import { engineStateOf } from '../state/coach.ts'
+import { nextStep } from '../engine/nextStep.ts'
+import { useGame } from '../state/gameStore.ts'
+import { Board } from './Board.tsx'
+import { CoachCard } from './CoachCard.tsx'
+import './GameScreen.css'
+import { HintContext, buildHintView } from './hintView.ts'
+import { Pad } from './Pad.tsx'
+import { Timer } from './Timer.tsx'
+import { ToolKeys } from './ToolKeys.tsx'
+import { useKeyboard } from './useKeyboard.ts'
+
+export function GameScreen({ onHome }: { onHome?: () => void }) {
+  useKeyboard()
+  const entries = useGame((s) => s.game?.entries)
+  const coachElims = useGame((s) => s.game?.coachElims)
+  const givens = useGame((s) => s.game?.givens)
+  const solution = useGame((s) => s.game?.solution)
+  const level = useGame((s) => s.game?.level ?? 'easy')
+  const hintLevel = useGame((s) => s.game?.hintLevel ?? 0)
+  const won = useGame((s) => s.game?.status === 'won')
+  const elapsed = useGame((s) => (s.game?.status === 'won' ? s.game.elapsed : 0))
+
+  // One engine pass per board change (not per selection or tick).
+  const { step, state } = useMemo(() => {
+    if (!entries || !coachElims || !givens || !solution) return { step: null, state: null }
+    const st = engineStateOf({ entries, coachElims, givens, solution })
+    return { step: nextStep(st), state: st }
+  }, [entries, coachElims, givens, solution])
+
+  const view = useMemo(
+    () => (step && state && hintLevel >= 3 && !won ? buildHintView(step, state) : null),
+    [step, state, hintLevel, won],
+  )
+
+  if (!step) return null
+  return (
+    <div className="game">
+      <header className="game-top">
+        {onHome ? (
+          <button type="button" className="key game-home" onClick={onHome}>
+            Sudokjo
+          </button>
+        ) : (
+          <span className="game-mark">Sudokjo</span>
+        )}
+        <span className="game-meta">
+          <span>{level}</span>
+          <Timer />
+        </span>
+      </header>
+      <main className="game-main">
+        <section className="game-board" aria-label="Board">
+          <HintContext.Provider value={view}>
+            <Board />
+          </HintContext.Provider>
+          <Pad />
+        </section>
+        <section className="game-side">
+          <CoachCard step={step} level={hintLevel} won={won} elapsed={elapsed} />
+          <ToolKeys />
+        </section>
+      </main>
+    </div>
+  )
+}

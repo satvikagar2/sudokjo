@@ -1,0 +1,49 @@
+/* Physical keys: lacquer caps with an under-edge. Shared by pad, tool keys, home. */
+.key {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--lacquer-2);
+  border: 1px solid var(--lacquer-edge);
+  border-radius: var(--radius-tile);
+  box-shadow: var(--shadow-key);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.key:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.key[aria-pressed='true'] {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--ink);
+}
+.key[data-primary] {
+  background: var(--vermilion);
+  border-color: var(--vermilion);
+  color: var(--paper);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--vermilion) 55%, var(--void)), var(--shadow-key);
+}
+.key:disabled,
+.key[data-spent] {
+  opacity: 0.35;
+  cursor: default;
+}
+.key-hint {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--text-dim);
+}
+.key[aria-pressed='true'] .key-hint {
+  color: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.key[data-primary] .key-hint {
+  color: color-mix(in srgb, var(--paper) 70%, transparent);
+}
