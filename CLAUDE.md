@@ -44,7 +44,7 @@ Cells are indexed 0–80 in code (`i = r*9 + c`, 0-based). Everything shown to t
 - `src/index.css` · global reset, lacquer background, imports tokens + keys
 - `src/styles/tokens.css` · design tokens (colours, type scale, spacing, shadows, motion) + `[data-theme='morning']`
 - `src/styles/keys.css` · shared physical-key styles (`.key`, `[data-primary]`, `aria-pressed`) + `.chip` paper tags
-- `src/state/game.ts` · pure game logic: input/notes/erase/undo/redo/applyStep → {game, events}; conflicts, win, mistakes
+- `src/state/game.ts` · pure game logic: input/notes/erase/undo/redo/applyStep → {game, events} (applyStep adds 'ink'); conflicts, win, mistakes
 - `src/state/controls.ts` · deepenHint (counts hints), reset, reveal (Solve → revealed), setAutoNotes, filledFraction, remaining
 - `src/state/autoNotes.ts` · basic candidates for auto notes; refill after erase
 - `src/state/highlight.ts` · focusDigit, blocked, gridMarks/marked (dim/hatch sets; painted by ui/useGridPainter)
@@ -58,8 +58,8 @@ Cells are indexed 0–80 in code (`i = r*9 + c`, 0-based). Everything shown to t
 - `src/state/coach.ts` · engineStateOf(game): givens + correct entries − coachElims (never user notes); stepFor
 - `src/state/coachStore.ts` · transient coach: chip notes (per entries ref), pick mode, link cells/region, check count
 - `src/state/coachActions.ts` · chips: askHint / askWhy / askChoose+explainPicked / askCheck (+ tests)
-- `src/state/practice.ts` · practicePuzzle(bank, technique) from engine/practice.json · `replay.test.ts` = START acceptance
-- `src/state/fx.ts` + `fxStore.ts` · events → animation plan: worm path/delays, solveTimeline (launch/hang/rain, ≤ 25 moving), reveal
+- `src/state/practice.ts` · practicePuzzle(bank, technique) from engine/practice.json · `replay.test.ts` = START acceptance + chat XY moment (coach gives easier pointing)
+- `src/state/fx.ts` + `fxStore.ts` · events → animation plan: worm path/delays, solveTimeline (launch/hang/rain, ≤ 25 moving), reveal, ink (coach placements)
 - `src/state/progressStore.ts` · persisted settings (tilt, timer, showLabels, shortNotation) + solved times
 - `src/state/bank.ts` · fetch public/puzzles.json (cached), pickPuzzle (prefers unsolved), countSolved
 - `src/state/safeStorage.ts` · localStorage that never throws
@@ -76,7 +76,8 @@ Cells are indexed 0–80 in code (`i = r*9 + c`, 0-based). Everything shown to t
 - `src/ui/frameBatch.ts` · inFrames: ≤ 12 jobs per frame (wave starts), wait taken off delays
 - `src/ui/useCoachPainter.ts` · data-pick / data-link / data-flag on tiles + `.link-region` grid-area outline
 - `src/ui/SolvedCard.tsx` · card after the solve sequence · `FinishKey.tsx` · Finish key above the pad
-- `src/ui/Notes.tsx` · pencil marks pop/fade; struck marks get a drawn vermilion line
+- `src/ui/Notes.tsx` · pencil marks pop/fade; struck: drawn vermilion line, dim, sink+fade on apply (grid stays mounted until exits end)
+- `src/ui/Tile.tsx` ink-in: coach-placed digit fades/settles + `.tile-ink` bloom (fx ink seq; none with reduced motion)
 - `src/ui/Pad.tsx` · 9 digit keys with remaining counts · `ToolKeys.tsx` · Notes/Erase/Undo/Redo/Hint
 - `src/ui/CoachPanel.tsx` + `.css` · header (SealRow) · NoteStack (ladder + intro + chip notes) · CoachChips; won note
 - `src/ui/CoachText.tsx` · markup → text; BoardRef (hover/focus → gold link), TermButton (opens TermPopover)
@@ -109,11 +110,13 @@ Cells are indexed 0–80 in code (`i = r*9 + c`, 0-based). Everything shown to t
 - `src/engine/generate.ts` · carve (symmetric pairs, level-capped) + climb (local search) → generate(rng, level)
 - `src/engine/generate.slow.test.ts` · 20-puzzle + Expert-timing generator checks (test:slow only)
 - `src/engine/testing.ts` · test-only helpers for hand-made candidate grids
-- `scripts/gen-bank.ts` · `npm run gen:bank [-- n]` → public/puzzles.json (Node ≥ 22.18)
+- `scripts/gen-bank.ts` · `npm run gen:bank [-- n]` → public/puzzles.json (Node ≥ 22.18; engine imports use `.ts` so plain node runs it)
+- `index.html` · meta: canonical + og:url/og:image/twitter:image absolute to https://satvikagar2.github.io/sudokjo/
 - `scripts/gen-examples.ts` · `node scripts/gen-examples.ts` → engine/examples.json + practice.json (rerun after bank/engine changes)
 - `public/puzzles.json` · bank: 160 puzzles (40/level), verified by `src/engine/bank.test.ts`
 
 ## State Log (newest first, max 8 lines, each ≤ 1 line)
+- Phase 3 items all ticked (elim fade + ink-in, OG URLs). "Done when" left to user: at chat's XY moment coach gives easier pointing, not XY-wing. Next: Phase 4.
 - Part B done (layout ≥1200, win frame ≤33 ms, logo, coach panel+chips, links, terms, Learn, START replay test). Left: animated elims fade; lvl-3 raster frames 130–340 ms (headless).
 - Fixes pass: perf (539→19 layers; profile via headless Edge CDP), newsprint board, bigger board, pop/worm/solve, auto-notes mask, Finish. Next: Phase 3 Part B 10–13.
 - Perf rules: no preserve-3d inside the board; no data URIs in CSS vars; waves = WAAPI transform strings; promote wave tiles together.
@@ -121,4 +124,3 @@ Cells are indexed 0–80 in code (`i = r*9 + c`, 0-based). Everything shown to t
 - Phase 2 built (board, motion, input, store, persistence, home); needs user's visual pass on desktop + phone. Next: Phase 3.
 - Direction picked: C "Depth" — 9° resting tilt → 3° on input, back after 4 s; top row ≥ 92% size; off on phones. /lab deleted.
 - Phase 1 complete: bank 160 (40/level) committed + tested; slow generator tests in `npm run test:slow`, CI runs both.
-- Decision: engine imports use `.ts` extensions so gen-bank runs on plain `node` (no tsx dependency).
