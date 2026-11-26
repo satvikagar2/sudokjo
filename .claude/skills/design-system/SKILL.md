@@ -14,8 +14,9 @@ physical keys. Calm, tactile, expensive. Not a dashboard, not a chat app.
   `--paper` #EDE6D6 newsprint tiles · `--paper-shade` #E6DEC9 empty tiles · `--paper-edge` #B9AA90 ·
   `--newsprint-tray` #D6CAB2 tray margin · `--print-line` #1B1714 grid lines (tile gaps) + tray border ·
   `--ink` #1B1714 printed black
-- Texture: `--paper-grain` = feTurbulence grain + faint halftone dots, rasterised ONCE to a PNG at startup
-  (`src/ui/paperTexture.ts`) and used as a background image with per-cell offsets. Never a live filter.
+- Texture: feTurbulence grain + faint halftone dots, rasterised ONCE to a PNG at startup
+  (`src/ui/paperTexture.ts`) and installed as one stylesheet rule (background-image on .tray/.tile-body,
+  per-cell offsets). Never a live filter, never a data URI inside a CSS variable (re-parsed per element).
 - `--vermilion` #D9432A coach seal, selection, mistakes (sparingly)
 - `--jade` #6E9E86 confirmed/solved/source · `--gold` #C49A45 technique highlights (pivot/pincers)
 - `--ink-blue` #2A4670 user-entered digits (distinct from printed givens)

@@ -12,6 +12,9 @@ export const SPRING = {
   fade: spring(260, 34), // no overshoot: dims, fades
   lift: spring(240, 18), // hint roles / selected tile rising
   sink: spring(300, 30), // back down without dipping under the tray
+  pop: spring(380, 24), // selected tile rising: quick, with a visible overshoot
+  drop: { duration: 0.2, ease: [0.55, 0, 0.9, 0.55] } as Transition, // falls back, accelerating
+  squish: spring(700, 18), // landing: scaleY 0.94 → 1
   wormUp: { duration: 0.13, ease: [0.2, 0.8, 0.3, 1] } as Transition, // a fast rise…
   wormDown: spring(260, 16), // …then a bouncy settle (overshoot stays above the tray)
   shake: spring(900, 9), // one gentle shake

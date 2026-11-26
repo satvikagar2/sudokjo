@@ -1,6 +1,8 @@
 // Newsprint texture: paper grain (SVG feTurbulence) + very faint halftone dots, rendered ONCE to a
-// small PNG and exposed as the CSS variable --paper-grain. Tiles use it as a background image, never
-// as a live filter. Colours are baked into the asset (ink at a few % alpha), not UI styling.
+// small PNG and installed as ONE stylesheet rule (background-image on tray + tiles). Never a live
+// filter, and never a custom property: var() re-parses its value per element, and a 100 KB data URI
+// in a variable made each tile restyle cost milliseconds (profiled: 96 ms for 45 elements).
+// Colours are baked into the asset (ink at a few % alpha), not UI styling.
 const SIZE = 192
 
 const SVG = `<svg xmlns='http://www.w3.org/2000/svg' width='${SIZE}' height='${SIZE}'>
@@ -17,8 +19,8 @@ const SVG = `<svg xmlns='http://www.w3.org/2000/svg' width='${SIZE}' height='${S
 
 export const PAPER_SVG_URI = `data:image/svg+xml,${encodeURIComponent(SVG)}`
 
-/** Rasterise the texture once and publish it as --paper-grain on :root. Safe to call anywhere. */
-export async function installPaperTexture(root: HTMLElement = document.documentElement): Promise<void> {
+/** Rasterise the texture once and install it as a stylesheet rule. Safe to call anywhere. */
+export async function installPaperTexture(): Promise<void> {
   try {
     const img = new Image()
     img.src = PAPER_SVG_URI
@@ -28,7 +30,10 @@ export async function installPaperTexture(root: HTMLElement = document.documentE
     const ctx = canvas.getContext('2d')
     if (!ctx) return
     ctx.drawImage(img, 0, 0)
-    root.style.setProperty('--paper-grain', `url(${canvas.toDataURL('image/png')})`)
+    const style = document.createElement('style')
+    style.dataset.texture = 'paper'
+    style.textContent = `.tray, .tile-body { background-image: url(${canvas.toDataURL('image/png')}); }`
+    document.head.append(style)
   } catch {
     // no texture: plain newsprint colour still looks right
   }

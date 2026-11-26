@@ -5,7 +5,7 @@
 // uses preserve-3d: moving tiles project depth via perspective on their parent, and get z-index and
 // shadows only while lifted / settling / animating (data-lifted, data-settling, data-anim).
 import { AnimatePresence, motion, useAnimate } from 'motion/react'
-import { memo, useCallback, useEffect, useRef } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef } from 'react'
 import { cellName } from '../engine/notation.ts'
 import { WAVE } from '../state/fx.ts'
 import { useFx } from '../state/fxStore.ts'
@@ -14,10 +14,9 @@ import { useGame } from '../state/gameStore.ts'
 import { useHintCell } from './hintView.ts'
 import { SPRING, useSprings } from './motion.ts'
 import { Notes } from './Notes.tsx'
+import { POP, REST, useLift, type Lift } from './useLift.ts'
 
 const LIFT = { pivot: 30, pincer: 16, target: 6, base: 8, source: 8, cover: 4 } as const
-/** The selected empty tile rises out of the board. */
-const RISE = { z: 14, scale: 1.04 }
 
 export const Tile = memo(function Tile({ i }: { i: number }) {
   const digit = useGame((s) => (s.game ? digitAt(s.game, i) : 0))
@@ -34,6 +33,9 @@ export const Tile = memo(function Tile({ i }: { i: number }) {
   const wave = useRef<HTMLDivElement>(null)
   const waveShadow = useRef<HTMLSpanElement>(null)
   const pulse = useRef<HTMLSpanElement>(null)
+  const lift = useRef<HTMLDivElement>(null)
+  const liftShadow = useRef<HTMLSpanElement>(null)
+  const liftRefs = useMemo(() => ({ root, lift, shadow: liftShadow }), [])
 
   // Promote the body to its own layer only while it moves (no grid repaint per frame).
   const moving = useCallback(
@@ -93,8 +95,9 @@ export const Tile = memo(function Tile({ i }: { i: number }) {
   const kind = given ? 'given' : digit ? 'entry' : 'empty'
   const label = `${cellName(i)}, ${digit ? digit : notes ? `empty, notes ${notesList(notes)}` : 'empty'}`
   const rising = selected && !digit
-  const z = role ? LIFT[role] : rising ? RISE.z : 0
-  const lifted = z > 0
+  const target: Lift = role ? { z: LIFT[role], y: 0, scale: 1 } : rising ? POP : REST
+  const lifted = target.z > 0
+  useLift(liftRefs, target, animate, reduced)
 
   return (
     <div
@@ -114,26 +117,9 @@ export const Tile = memo(function Tile({ i }: { i: number }) {
         press()
       }}
     >
-      <motion.span
-        className="tile-shadow tile-shadow-lift"
-        aria-hidden
-        initial={false}
-        animate={{ opacity: lifted ? Math.min(1, 0.35 + z / 30) : 0, scale: lifted ? 1 + z / 120 : 0.9 }}
-        transition={t(lifted ? SPRING.lift : SPRING.sink)}
-      />
+      <span className="tile-shadow tile-shadow-lift" aria-hidden ref={liftShadow} />
       <span className="tile-shadow tile-shadow-wave" aria-hidden ref={waveShadow} />
-      <motion.div
-        className="tile-lift"
-        initial={false}
-        animate={{ z, scale: rising && !role ? RISE.scale : 1 }}
-        transition={t(lifted ? SPRING.lift : SPRING.sink)}
-        onAnimationStart={() => {
-          if (root.current && !lifted) root.current.dataset.settling = ''
-        }}
-        onAnimationComplete={() => {
-          if (root.current && !lifted) delete root.current.dataset.settling
-        }}
-      >
+      <div className="tile-lift" ref={lift}>
         <div className="tile-wave" ref={wave}>
           <div className="tile-body" ref={body}>
             {reduced && <span className="tile-pulse" aria-hidden ref={pulse} />}
@@ -157,7 +143,7 @@ export const Tile = memo(function Tile({ i }: { i: number }) {
             </AnimatePresence>
           </div>
         </div>
-      </motion.div>
+      </div>
     </div>
   )
 })

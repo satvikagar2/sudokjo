@@ -32,7 +32,8 @@
   position: relative;
   padding: var(--pad);
   /* the printed page: darker newsprint margin with a thin printed border, on a black table */
-  background: var(--paper-grain, none) 0 0 / 192px, var(--newsprint-tray);
+  background-color: var(--newsprint-tray);
+  background-size: 192px; /* grain image: installed once by paperTexture.ts */
   border-radius: var(--radius-tile);
   box-shadow:
     inset 0 0 0 1.5px var(--print-line),
@@ -71,12 +72,16 @@
    translateZ still projects, and z-index lifts it over its neighbours. */
 .tile,
 .tile-lift {
-  perspective: 520px; /* no layer by itself; only a child that actually moves gets one */
+  perspective: 600px; /* no layer by itself; only a child that actually moves gets one */
 }
 .tile[data-lifted],
 .tile[data-settling],
 .tile[data-anim] {
   z-index: 2;
+}
+.tile-shadow-lift {
+  inset: -34%; /* wide and soft: spreads onto the neighbours as the tile rises */
+  translate: 0 14%;
 }
 .tile:not([data-lifted]):not([data-settling]) .tile-shadow-lift,
 .tile:not([data-anim]) .tile-shadow-wave {
@@ -108,14 +113,16 @@
   display: grid;
   place-items: center;
   border-radius: 1px;
-  background: var(--paper-grain, none) var(--grain-at, 0 0) / 192px, var(--paper);
+  background-color: var(--paper);
+  background-size: 192px; /* grain image: installed once by paperTexture.ts */
+  background-position: var(--grain-at, 0 0);
   color: var(--ink);
   box-shadow:
     0 1px 0 var(--paper-edge),
     0 3px 0 color-mix(in srgb, var(--paper-edge) 70%, var(--void)); /* hard edges only: no blur to raster */
 }
 .tile[data-kind='empty'] .tile-body {
-  background: var(--paper-grain, none) var(--grain-at, 0 0) / 192px, var(--paper-shade);
+  background-color: var(--paper-shade);
   box-shadow: var(--shadow-empty);
 }
 /* dim / hatch / gold: data attributes painted onto tiles by useGridPainter.ts, drawn as pseudo-
@@ -196,7 +203,7 @@
 }
 /* the selected empty tile rises: it shows its paper thickness */
 .tile[data-kind='empty'][data-selected] .tile-body {
-  background: var(--paper);
+  background-color: var(--paper);
   box-shadow:
     inset 0 0 0 2px var(--vermilion),
     0 1px 0 var(--paper-edge),
