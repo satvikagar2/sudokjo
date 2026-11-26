@@ -11,9 +11,10 @@ export const SPRING = {
   noteOut: spring(320, 36),
   fade: spring(260, 34), // no overshoot: dims, glows
   glowOut: spring(90, 22),
-  lift: spring(240, 18), // hint roles rising
-  waveUp: spring(520, 22),
-  waveDown: spring(220, 13),
+  lift: spring(240, 18), // hint roles / selected tile rising
+  sink: spring(300, 30), // back down without dipping under the tray
+  wormUp: { duration: 0.13, ease: [0.2, 0.8, 0.3, 1] } as Transition, // a fast rise…
+  wormDown: spring(260, 16), // …then a bouncy settle (overshoot stays above the tray)
   shake: spring(900, 9), // one gentle shake
   tilt: spring(170, 24), // ~300 ms ease to the engaged angle
   settle: spring(80, 18), // board flattening after completion

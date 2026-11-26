@@ -39,6 +39,6 @@ describe('fx planning', () => {
     expect(p.press).toEqual([3])
     expect(p.shake).toEqual([3])
     expect(p.complete).toBe(true)
-    expect(p.wave?.lift).toBe(22)
+    expect(p.wave?.kind).toBe('complete')
   })
 })

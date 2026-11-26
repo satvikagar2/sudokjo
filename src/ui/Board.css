@@ -40,8 +40,9 @@
   gap: var(--gap-cell);
   aspect-ratio: 1;
   transform-style: preserve-3d;
-  /* tiles never share the tray's plane: coplanar layers in one 3D context flicker when the tilt moves */
-  transform: translateZ(1px);
+  /* tiles never share the tray's plane: coplanar layers in one 3D context flicker when the tilt moves.
+     6px leaves room for spring overshoot below rest without dipping under the tray. */
+  transform: translateZ(6px);
 }
 .grid-row {
   display: contents;
@@ -60,8 +61,25 @@
   height: 100%;
 }
 .tile,
+.tile-lift,
 .tile-wave {
   transform-style: preserve-3d;
+}
+.tile-lift,
+.tile-wave {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+/* soft shadow on the tray under a raised tile; opacity/scale animated */
+.tile-shadow {
+  position: absolute;
+  inset: -16%;
+  border-radius: 40%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--void) 55%, transparent), transparent);
+  translate: 0 8% 0.5px;
+  opacity: 0;
+  pointer-events: none;
 }
 .tile {
   cursor: pointer;
@@ -106,8 +124,13 @@
     0 1px 0 var(--paper-edge),
     0 3px 0 color-mix(in srgb, var(--paper-edge) 70%, var(--void));
 }
+/* the selected empty tile rises: it shows its paper thickness */
 .tile[data-kind='empty'][data-selected] .tile-body {
-  box-shadow: inset 0 0 0 2px var(--vermilion), var(--shadow-empty);
+  background: var(--paper);
+  box-shadow:
+    inset 0 0 0 2px var(--vermilion),
+    0 1px 0 var(--paper-edge),
+    0 3px 0 color-mix(in srgb, var(--paper-edge) 70%, var(--void));
 }
 
 /* ---- digits ---- */

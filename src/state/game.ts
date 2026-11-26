@@ -42,6 +42,7 @@ export type GameEvent =
   | { kind: 'conflict'; cell: number }
   | { kind: 'unit'; unit: number; origin: number }
   | { kind: 'complete'; origin: number }
+  | { kind: 'reveal'; cells: number[] }
 
 export type Result = { game: GameState; events: GameEvent[] }
 
