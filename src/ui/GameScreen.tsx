@@ -13,7 +13,7 @@ import { Timer } from './Timer.tsx'
 import { ToolKeys } from './ToolKeys.tsx'
 import { useKeyboard } from './useKeyboard.ts'
 
-export function GameScreen({ onHome }: { onHome?: () => void }) {
+export function GameScreen({ onHome, onNext }: { onHome?: () => void; onNext?: () => void }) {
   useKeyboard()
   const entries = useGame((s) => s.game?.entries)
   const coachElims = useGame((s) => s.game?.coachElims)
@@ -61,7 +61,7 @@ export function GameScreen({ onHome }: { onHome?: () => void }) {
           <Pad />
         </section>
         <section className="game-side">
-          <CoachCard step={step} level={hintLevel} won={won} elapsed={elapsed} />
+          <CoachCard step={step} level={hintLevel} won={won} elapsed={elapsed} onNext={onNext} />
           <ToolKeys />
         </section>
       </main>

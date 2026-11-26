@@ -12,9 +12,9 @@ import { formatTime } from './time.ts'
 
 const LEVEL_NAMES = ['Look', 'Why', 'See', 'Answer']
 
-type Props = { step: Step; level: HintLevel; won: boolean; elapsed: number }
+type Props = { step: Step; level: HintLevel; won: boolean; elapsed: number; onNext?: () => void }
 
-export function CoachCard({ step, level, won, elapsed }: Props) {
+export function CoachCard({ step, level, won, elapsed, onNext }: Props) {
   const { t } = useSprings()
   const texts = hintTexts(step)
   const shown = texts.slice(0, level)
@@ -42,6 +42,11 @@ export function CoachCard({ step, level, won, elapsed }: Props) {
           <>
             <p className="coach-kicker">Solved</p>
             <p className="coach-lead">Clean finish in {formatTime(elapsed)}.</p>
+            {onNext && (
+              <button type="button" className="key coach-next" data-primary onClick={onNext}>
+                Next puzzle
+              </button>
+            )}
           </>
         ) : level === 0 ? (
           <>

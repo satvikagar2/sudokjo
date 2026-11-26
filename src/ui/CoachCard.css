@@ -63,6 +63,10 @@
 .coach-step:not([data-current]) .coach-body {
   font-size: var(--fs-sm);
 }
+.coach-next {
+  margin-top: var(--space-5);
+  width: 100%;
+}
 .coach-apply {
   font-size: var(--fs-xs);
   color: var(--vermilion);

@@ -1,21 +1,55 @@
-// App shell. (Until the home screen lands: straight into the START puzzle.)
+// App shell: home ↔ game. The bank loads in the background; a saved game can be resumed.
 import { MotionConfig } from 'motion/react'
-import { useEffect } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import './App.css'
-import { START, START_SOLUTION } from './engine/fixtures.ts'
+import type { Level } from './engine/types.ts'
+import { loadBank, pickPuzzle } from './state/bank.ts'
+import type { BankPuzzle } from './state/game.ts'
 import { useGame } from './state/gameStore.ts'
+import { useProgress } from './state/progressStore.ts'
 import { GameScreen } from './ui/GameScreen.tsx'
-
-const DEMO = { id: 'start', level: 'medium' as const, puzzle: START, solution: START_SOLUTION, score: 0, hardest: '' }
+import { HomeScreen } from './ui/HomeScreen.tsx'
 
 export function App() {
+  const [screen, setScreen] = useState<'home' | 'game'>('home')
+  const [bank, setBank] = useState<BankPuzzle[] | null>(null)
+  const [error, setError] = useState(false)
   const hasGame = useGame((s) => s.game !== null)
-  useEffect(() => {
-    if (!useGame.getState().game) useGame.getState().start(DEMO)
+
+  const fetchBank = useCallback(() => {
+    setError(false)
+    loadBank().then(setBank, () => setError(true))
   }, [])
+  useEffect(fetchBank, [fetchBank])
+
+  const pick = (level: Level) => {
+    if (!bank) return
+    const avoid = useGame.getState().game?.id
+    const p = pickPuzzle(bank, level, useProgress.getState().solved, Math.random, avoid)
+    if (!p) return
+    useGame.getState().start(p)
+    setScreen('game')
+    window.scrollTo(0, 0)
+  }
+
   return (
     <MotionConfig reducedMotion="user">
-      <div className="app">{hasGame && <GameScreen />}</div>
+      <div className="app">
+        {screen === 'game' && hasGame ? (
+          <GameScreen
+            onHome={() => setScreen('home')}
+            onNext={bank ? () => pick(useGame.getState().game?.level ?? 'easy') : undefined}
+          />
+        ) : (
+          <HomeScreen
+            bank={bank}
+            error={error}
+            onRetry={fetchBank}
+            onPick={pick}
+            onResume={() => setScreen('game')}
+          />
+        )}
+      </div>
     </MotionConfig>
   )
 }
