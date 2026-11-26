@@ -1,0 +1,49 @@
+.term-pop {
+  position: fixed;
+  left: -9999px; /* placed by TermPopover once measured */
+  top: 0;
+  z-index: 40;
+  width: 236px;
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  background-color: var(--paper);
+  color: var(--ink);
+  border-radius: var(--radius-slip);
+  box-shadow: 0 2px 0 var(--paper-edge), var(--shadow-float);
+  animation: term-in var(--dur-fast) var(--ease-out);
+}
+@keyframes term-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.term-head {
+  justify-self: stretch;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.term-name {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  line-height: 1.1;
+}
+.term-close {
+  width: 28px;
+  height: 28px;
+  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2)) 0 0;
+  background: none;
+  border: 0;
+  font-size: var(--fs-lg);
+  line-height: 1;
+  color: color-mix(in srgb, var(--ink) 60%, transparent);
+  cursor: pointer;
+}
+.term-short {
+  justify-self: stretch;
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}

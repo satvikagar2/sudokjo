@@ -18,6 +18,7 @@ import { Pad } from './Pad.tsx'
 import { PauseCover } from './PauseCover.tsx'
 import { SavedTick } from './SavedTick.tsx'
 import { SolvedCard } from './SolvedCard.tsx'
+import { TermPopover } from './TermPopover.tsx'
 import { Timer } from './Timer.tsx'
 import { ToolKeys } from './ToolKeys.tsx'
 import { useGameClock } from './useGameClock.ts'
@@ -117,6 +118,7 @@ export function GameScreen({ onHome, onNext }: { onHome?: () => void; onNext?: (
           </div>
         </section>
       </main>
+      <TermPopover />
     </div>
   )
 }

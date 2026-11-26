@@ -12,7 +12,7 @@ import {
 import { hintMarkup } from './hints/templates.ts'
 import { cap, digitWords, removeText } from './hints/phrases.ts'
 import { nextStep } from './nextStep.ts'
-import { mCell, mCells, mFocus, mRegions, renderText } from './markup.ts'
+import { mCell, mCells, mFocus, mRegions, mTerm, renderText } from './markup.ts'
 import { digitSet } from './notation.ts'
 import { hiddenSingleInUnit } from './techniques/hiddenSingle.ts'
 import { TECHNIQUE_NAME } from './techniques/index.ts'
@@ -114,7 +114,7 @@ export function explainCells(s: EngineState, cells: readonly number[]): Explanat
       digit: step.placements[0].digit,
       step,
       ...both(
-        `${mCell(cell)} is already decided, so you don't need to choose. Look at what ${where} still needs: it's a ${name}.`,
+        `${mCell(cell)} is already decided, so you don't need to choose. Look at what ${where} still needs: it's a ${mTerm(step.technique, name)}.`,
       ),
     }
   }

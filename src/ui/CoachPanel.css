@@ -121,8 +121,22 @@
   background: color-mix(in srgb, var(--gold) 30%, transparent);
 }
 .coach-term {
+  display: inline;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 2px;
+  cursor: help;
   text-decoration-style: dotted;
   text-decoration-color: color-mix(in srgb, var(--ink) 50%, transparent);
+}
+.coach-term:hover,
+.coach-term:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
 }
 .coach-apply,
 .coach-next {

@@ -3,12 +3,15 @@
 // at the bottom. Idle it is compact; with something to say it fills its column.
 import { motion } from 'motion/react'
 import { useLayoutEffect, useRef } from 'react'
+import { GLOSSARY, introFor } from '../engine/glossary.ts'
 import { hintMarkup } from '../engine/hints/templates.ts'
+import { mTerm } from '../engine/markup.ts'
 import type { Step } from '../engine/types.ts'
 import { PICK_PROMPT } from '../state/coachActions.ts'
 import { notesFor, useCoach } from '../state/coachStore.ts'
 import type { HintLevel } from '../state/game.ts'
 import { useGame } from '../state/gameStore.ts'
+import { useStats } from '../state/statsStore.ts'
 import { CoachChips } from './CoachChips.tsx'
 import './CoachPanel.css'
 import { CoachText } from './CoachText.tsx'
@@ -36,11 +39,22 @@ export function CoachPanel({ step, level, won, revealed = false, elapsed, onNext
   const picking = useCoach((s) => s.picking)
   const notes = notesFor(allNotes, entries)
   const canApply = step.placements.length + step.eliminations.length > 0
+  // Uses before this ladder: reaching level 2 already recorded this step as one use.
+  const uses = useStats((s) => (step.technique === 'none' ? 0 : (s.stats.techniques[step.technique]?.uses ?? 0)))
+  const seenBefore = Math.max(0, uses - (level >= 2 ? 1 : 0))
+  const intro = level >= 2 ? introFor(step.technique, seenBefore) : null
 
   const items: Item[] = []
   if (!won) {
     const texts = hintMarkup(step)
     for (let l = 0; l <= 4; l++) {
+      // first time (or first few) with a technique: the idea in plain words, before the reason
+      if (l === 2 && intro && step.technique !== 'none')
+        items.push({
+          key: 'intro',
+          label: seenBefore === 0 ? 'New technique' : 'Reminder',
+          markup: `${mTerm(step.technique, GLOSSARY[step.technique].name)}: ${intro}`,
+        })
       if (l > 0 && l <= level)
         items.push({ key: `h${l}`, label: `${l} · ${LEVEL_NAMES[l - 1]}`, markup: texts[l - 1], apply: l === 4 && canApply })
       for (const n of notes) if (n.after === l) items.push({ key: `n${n.id}`, label: n.label, markup: n.markup })
@@ -48,7 +62,8 @@ export function CoachPanel({ step, level, won, revealed = false, elapsed, onNext
     if (picking) items.push({ key: 'pick', label: 'How do I choose?', markup: PICK_PROMPT })
   }
   const active = won || items.length > 0
-  const whyDone = level >= 2 && notes.some((n) => n.kind === 'idea')
+  // Why? past level 2 explains the idea: not needed when it is already on screen
+  const whyDone = level >= 2 && (notes.some((n) => n.kind === 'idea') || (intro !== null && seenBefore === 0))
 
   return (
     <aside className="coach-panel coach-paper" aria-label="Coach" data-active={active || undefined}>

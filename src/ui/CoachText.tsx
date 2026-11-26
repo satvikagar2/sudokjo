@@ -6,6 +6,7 @@ import { parseMarkup, placeSegments, segmentText, type Segment } from '../engine
 import type { Focus } from '../engine/types.ts'
 import { useCoach } from '../state/coachStore.ts'
 import { useProgress } from '../state/progressStore.ts'
+import { useUi } from '../state/uiStore.ts'
 import { RichText } from './RichText.tsx'
 
 export function CoachText({ markup }: { markup: string }) {
@@ -15,9 +16,28 @@ export function CoachText({ markup }: { markup: string }) {
   return placed.map(({ seg, start }, k) => {
     const text = segmentText(seg, style, start)
     if (seg.kind === 'text') return <RichText key={k} text={text} />
-    if (seg.kind === 'term') return <span key={k} className="coach-term">{text}</span>
+    if (seg.kind === 'term') return <TermButton key={k} id={seg.id} text={text} />
     return <BoardRef key={k} text={text} seg={seg} />
   })
+}
+
+/** A glossary word: opens the term popover under it (tap again to close). */
+function TermButton({ id, text }: { id: string; text: string }) {
+  return (
+    <button
+      type="button"
+      className="coach-term"
+      aria-haspopup="dialog"
+      onClick={(e) => {
+        const ui = useUi.getState()
+        if (ui.term?.id === id) return ui.setTerm(null)
+        const r = e.currentTarget.getBoundingClientRect()
+        ui.setTerm({ id, left: r.left, top: r.top, bottom: r.bottom })
+      }}
+    >
+      <RichText text={text} />
+    </button>
+  )
 }
 
 type RefSeg = Extract<Segment, { kind: 'cells' | 'region' }>

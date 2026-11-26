@@ -1,7 +1,7 @@
 // Small phrasing helpers shared by hint templates.
-import { mCells, mRegions } from '../markup.ts'
+import { mCells, mRegions, mTerm } from '../markup.ts'
 import { listWords } from '../notation.ts'
-import type { CellDigit, Focus, Role, Step } from '../types.ts'
+import type { CellDigit, Focus, Role, Step, TechniqueId } from '../types.ts'
 
 /** Capitalise a sentence start. Markup tokens are left alone: the renderer capitalises them. */
 export const cap = (s: string): string =>
@@ -52,5 +52,9 @@ export function removeText(es: readonly CellDigit[]): string {
 export const answerText = (step: Step): string =>
   [placeText(step.placements), removeText(step.eliminations)].filter(Boolean).join(' ')
 
-/** "**hidden single**" — the technique name, bolded the one time it is introduced (level 2). */
-export const named = (name: string): string => `**${name}**`
+/** "**hidden single**" — the technique name, bolded the one time it is introduced (level 2), and a
+ * glossary term (tappable in the coach). */
+export const named = (id: TechniqueId, name: string): string => mTerm(id, `**${name}**`)
+
+/** A glossary word in running text: "candidate", "unit", … (tappable in the coach). */
+export const term = (id: 'candidate' | 'notes' | 'peer' | 'unit' | 'single', text: string): string => mTerm(id, text)
