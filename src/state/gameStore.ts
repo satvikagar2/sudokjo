@@ -56,7 +56,9 @@ function recordWin(g: GameState): void {
   }
   useProgress.getState().markSolved(g.id, g.elapsed)
   const now = new Date()
-  useStats.getState().record({
+  // grade() runs a full logical solve: keep it out of the winning move's frame so the solve
+  // animation starts immediately.
+  later(() => useStats.getState().record({
     type: 'finished',
     level: g.level,
     ms: g.elapsed,
@@ -66,8 +68,11 @@ function recordWin(g: GameState): void {
     mistakes: g.mistakes,
     autoNotes: g.autoNotesUsed,
     techniques: grade(g.givens).usage,
-  })
+  }))
 }
+
+const later = (fn: () => void) =>
+  typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 0)
 
 export const useGame = create<GameStore>()(
   persist(

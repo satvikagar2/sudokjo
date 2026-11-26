@@ -8,7 +8,7 @@ type Pulse = { seq: number; cells: number[] }
 type FxStore = {
   press: Pulse
   shake: Pulse
-  wave: { seq: number; delays: number[]; kind: WaveKind }
+  wave: { seq: number; delays: number[]; kind: WaveKind; rain?: number[] }
   reveal: { seq: number; delays: number[] }
   completeSeq: number
   /** seq of the latest emit: lets tiles ignore stale one-shot plans (e.g. an old reveal). */

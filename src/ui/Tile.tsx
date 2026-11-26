@@ -7,7 +7,6 @@
 import { AnimatePresence, motion, useAnimate } from 'motion/react'
 import { memo, useCallback, useEffect, useMemo, useRef } from 'react'
 import { cellName } from '../engine/notation.ts'
-import { WAVE } from '../state/fx.ts'
 import { useFx } from '../state/fxStore.ts'
 import { digitAt, isGiven } from '../state/game.ts'
 import { useGame } from '../state/gameStore.ts'
@@ -15,6 +14,7 @@ import { useHintCell } from './hintView.ts'
 import { SPRING, useSprings } from './motion.ts'
 import { Notes } from './Notes.tsx'
 import { POP, REST, useLift, type Lift } from './useLift.ts'
+import { useWave } from './useWave.ts'
 
 const LIFT = { pivot: 30, pincer: 16, target: 6, base: 8, source: 8, cover: 4 } as const
 
@@ -36,6 +36,8 @@ export const Tile = memo(function Tile({ i }: { i: number }) {
   const lift = useRef<HTMLDivElement>(null)
   const liftShadow = useRef<HTMLSpanElement>(null)
   const liftRefs = useMemo(() => ({ root, lift, shadow: liftShadow }), [])
+  const waveRefs = useMemo(() => ({ root, wave, shadow: waveShadow, pulse }), [])
+  useWave(i, waveRefs, animate, reduced)
 
   // Promote the body to its own layer only while it moves (no grid repaint per frame).
   const moving = useCallback(
@@ -54,7 +56,6 @@ export const Tile = memo(function Tile({ i }: { i: number }) {
 
   const pressSeq = useFx((s) => (s.press.cells.includes(i) ? s.press.seq : 0))
   const shakeSeq = useFx((s) => (s.shake.cells.includes(i) ? s.shake.seq : 0))
-  const waveSeq = useFx((s) => (s.wave.delays[i] >= 0 ? s.wave.seq : 0))
   // Solve: revealed digits drop in one by one (only for the latest plan).
   const revealDelay = useFx((s) => (s.reveal.seq === s.last ? s.reveal.delays[i] : -1))
 
@@ -65,32 +66,6 @@ export const Tile = memo(function Tile({ i }: { i: number }) {
   useEffect(() => {
     if (shakeSeq) moving(() => animate(body.current, { x: [4, 0] }, SPRING.shake))
   }, [shakeSeq, moving, animate, body])
-
-  // Unit-complete worm / puzzle-complete wave: rise high with a spreading shadow, bounce back down.
-  // Reduced motion: a short brightness pulse instead, no movement.
-  useEffect(() => {
-    if (!waveSeq) return
-    const { delays, kind } = useFx.getState().wave
-    const delay = delays[i] / 1000
-    if (reduced) {
-      if (pulse.current) animate(pulse.current, { opacity: [0, 0.8, 0] }, { duration: 0.4 })
-      return
-    }
-    const el = wave.current
-    const sh = waveShadow.current
-    const tile = root.current
-    if (!el || !sh || !tile) return
-    const { lift, scale } = WAVE[kind]
-    const start = setTimeout(() => (tile.dataset.anim = ''), delays[i])
-    const up = { ...SPRING.wormUp, delay }
-    animate(sh, { opacity: [0, 1], scale: [0.9, 1.3] }, up).then(() =>
-      animate(sh, { opacity: [1, 0], scale: [1.3, 0.9] }, SPRING.sink),
-    )
-    animate(el, { z: lift, scale }, up)
-      .then(() => animate(el, { z: 0, scale: 1 }, SPRING.wormDown))
-      .then(() => delete tile.dataset.anim)
-    return () => clearTimeout(start)
-  }, [waveSeq, reduced, animate, i])
 
   const kind = given ? 'given' : digit ? 'entry' : 'empty'
   const label = `${cellName(i)}, ${digit ? digit : notes ? `empty, notes ${notesList(notes)}` : 'empty'}`

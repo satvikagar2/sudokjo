@@ -3,6 +3,7 @@
 import { motion } from 'motion/react'
 import { memo, useRef, type CSSProperties } from 'react'
 import { useProgress } from '../state/progressStore.ts'
+import { SOLVE_TOTAL_MS } from '../state/fx.ts'
 import { useUi } from '../state/uiStore.ts'
 import './Board.css'
 import { BoxMarks, EdgeLabels, track } from './BoardLabels.tsx'
@@ -34,7 +35,7 @@ export function Board({ boxes = [] }: { boxes?: readonly number[] }) {
         className="board-tilt"
         initial={false}
         animate={{ rotateX: angle }}
-        transition={won ? { ...t(SPRING.settle), delay: 0.9 } : t(SPRING.tilt)}
+        transition={won ? { ...t(SPRING.settle), delay: SOLVE_TOTAL_MS / 1000 } : t(SPRING.tilt)}
       >
         <span className="board-shadow" aria-hidden />
         <div

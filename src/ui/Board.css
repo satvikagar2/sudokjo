@@ -74,6 +74,12 @@
 .tile-lift {
   perspective: 600px; /* no layer by itself; only a child that actually moves gets one */
 }
+.tile[data-anim] .tile-wave,
+.tile[data-anim='unit'] .tile-shadow-wave,
+.tile[data-lifted] .tile-lift,
+.tile[data-settling] .tile-lift {
+  will-change: transform; /* raster once while moving; no re-raster per frame as the scale changes */
+}
 .tile[data-lifted],
 .tile[data-settling],
 .tile[data-anim] {
@@ -84,7 +90,7 @@
   translate: 0 14%;
 }
 .tile:not([data-lifted]):not([data-settling]) .tile-shadow-lift,
-.tile:not([data-anim]) .tile-shadow-wave {
+.tile:not([data-anim='unit']) .tile-shadow-wave {
   display: none;
 }
 .tile-lift,

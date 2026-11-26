@@ -1,0 +1,49 @@
+.solved {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 6;
+  width: min(340px, 86%);
+  margin: -150px 0 0 calc(min(340px, 86%) / -2);
+  padding: var(--space-5);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: var(--radius-slip);
+  box-shadow: 0 4px 0 var(--paper-edge), var(--shadow-float);
+}
+.solved-kicker {
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--vermilion);
+}
+.solved-time {
+  font-family: var(--font-print);
+  font-weight: 700;
+  font-size: var(--fs-3xl);
+  line-height: 1;
+  margin-top: var(--space-2);
+}
+.solved-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-4);
+  font-size: var(--fs-sm);
+}
+.solved-stats dt {
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.solved-stats dd {
+  margin: 0;
+  font-family: var(--font-mono);
+}
+.solved-keys {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}

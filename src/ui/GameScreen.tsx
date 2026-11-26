@@ -16,6 +16,7 @@ import { HintContext, buildHintView } from './hintView.ts'
 import { Pad } from './Pad.tsx'
 import { PauseCover } from './PauseCover.tsx'
 import { SavedTick } from './SavedTick.tsx'
+import { SolvedCard } from './SolvedCard.tsx'
 import { Timer } from './Timer.tsx'
 import { ToolKeys } from './ToolKeys.tsx'
 import { useGameClock } from './useGameClock.ts'
@@ -86,6 +87,7 @@ export function GameScreen({ onHome, onNext }: { onHome?: () => void; onNext?: (
               <Board boxes={boxes} />
             </HintContext.Provider>
             <PauseCover />
+            <SolvedCard onNext={onNext} />
           </div>
         </section>
         <section className="game-side">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { WORM_STAGGER_MS, planFx, unitPath, unitWaveDelays } from './fx.ts'
+import { WORM_STAGGER_MS, movingAt, planFx, solveTimeline, unitPath, unitWaveDelays } from './fx.ts'
 
 describe('worm path', () => {
   it('rows run straight, boxes snake', () => {
@@ -33,5 +33,24 @@ describe('worm path', () => {
     expect(d[8]).toBe(8 * WORM_STAGGER_MS)
     expect(d[72]).toBe(8 * WORM_STAGGER_MS)
     expect(Math.max(...d)).toBeLessThanOrEqual(400) // + ~300 ms rise/settle
+  })
+})
+
+describe('solve sequence', () => {
+  it('launches nearest-first from the last cell, then rains every tile down once', () => {
+    const tl = solveTimeline(40)
+    expect(tl.launch[40]).toBe(0)
+    expect(Math.max(...tl.launch)).toBeLessThan(Math.min(...tl.rain)) // all up (hang) before any falls
+    expect(new Set(tl.rain).size).toBe(81)
+    expect(tl.totalMs).toBeLessThan(4500)
+  })
+
+  it('never has more than ~25 tiles moving in the same frame', () => {
+    for (const origin of [0, 40, 80]) {
+      const tl = solveTimeline(origin)
+      let peak = 0
+      for (let t = 0; t < tl.totalMs; t += 8) peak = Math.max(peak, movingAt(tl, t))
+      expect(peak).toBeLessThanOrEqual(26)
+    }
   })
 })

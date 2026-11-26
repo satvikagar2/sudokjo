@@ -19,7 +19,8 @@ export function useGridPainter(grid: RefObject<HTMLElement | null>): void {
       const { game, padDigit } = useGame.getState()
       if (!root || !game) return
       const tiles = root.querySelectorAll<HTMLElement>('.tile')
-      const m = gridMarks(game, padDigit)
+      // a finished board is clean: no dim, gold or hatch over the solve animation
+      const m = game.status === 'won' ? gridMarks({ ...game, selected: -1 }, 0) : gridMarks(game, padDigit)
       for (let i = 0; i < tiles.length; i++) {
         const d = digitAt(game, i)
         const hit = marked(m, i, d)
@@ -40,7 +41,13 @@ export function useGridPainter(grid: RefObject<HTMLElement | null>): void {
     }
     paint()
     return useGame.subscribe((s, before) => {
-      if (s.game?.selected !== before.game?.selected || s.padDigit !== before.padDigit || s.game?.entries !== before.game?.entries || s.game?.givens !== before.game?.givens)
+      if (
+        s.game?.selected !== before.game?.selected ||
+        s.padDigit !== before.padDigit ||
+        s.game?.entries !== before.game?.entries ||
+        s.game?.givens !== before.game?.givens ||
+        s.game?.status !== before.game?.status
+      )
         paint()
     })
   }, [grid])
