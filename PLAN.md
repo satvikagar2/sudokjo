@@ -21,13 +21,13 @@ Each phase ends with `/test` then `/wrap`. Stretch ideas go in "Later", never in
 - Done when: `npm test` green incl. fixtures; START solves by logic alone; XY-wing fixture passes.
 
 ## Phase 2 — Board + design system (skill: design-system)
-- [ ] First: build 3 static direction studies at `/lab` (board + coach slip only), user picks one
-- [ ] Board component: 9×9, box rules, givens vs user digits vs candidates, selection, peers,
+- [x] First: build 3 static direction studies at `/lab` (board + coach slip only), user picks one
+- [x] Board component: 9×9, box rules, givens vs user digits vs candidates, selection, peers,
       same-digit highlight, conflicts
-- [ ] Input: keyboard (arrows, 1–9, Shift/N = notes, Backspace, Ctrl+Z/Y), mouse, touch number pad
-- [ ] Store (Zustand): puzzle, entries, notes, history (undo/redo), timer, settings
-- [ ] Persistence: current game + settings in localStorage
-- [ ] Home: pick difficulty, resume game
+- [x] Input: keyboard (arrows, 1–9, Shift/N = notes, Backspace, Ctrl+Z/Y), mouse, touch number pad
+- [x] Store (Zustand): puzzle, entries, notes, history (undo/redo), timer, settings
+- [x] Persistence: current game + settings in localStorage
+- [x] Home: pick difficulty, resume game
 - Done when: a full puzzle can be played on desktop and phone, nothing generic-looking.
 
 ## Phase 3 — Coach (skill: hint-engine + design-system)

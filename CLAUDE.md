@@ -38,9 +38,29 @@ Cells are indexed 0–80 in code (`i = r*9 + c`, 0-based). Everything shown to t
 - `.github/workflows/deploy.yml` · build + deploy to GitHub Pages on push to main
 - `.claude/skills/*` · session protocol + spec skills
 - `src/main.tsx` · entry
-- `src/App.tsx` · placeholder shell (replaced in Phase 2)
-- `src/index.css` · global reset, imports tokens
-- `src/styles/tokens.css` · design tokens (colours, type, spacing, motion)
+- `src/App.tsx` · shell: home ↔ game screens, loads bank, picks puzzles (MotionConfig reducedMotion=user)
+- `src/index.css` · global reset, lacquer background, imports tokens + keys
+- `src/styles/tokens.css` · design tokens (colours, type scale, spacing, shadows, motion) + `[data-theme='morning']`
+- `src/styles/keys.css` · shared physical-key styles (`.key`, `[data-primary]`, `aria-pressed`)
+- `src/state/game.ts` · pure game logic: input/notes/erase/undo/redo/applyStep → {game, events}; conflicts, win
+- `src/state/gameStore.ts` · Zustand store over game.ts; persisted (no history); hint key walks levels 1–4 then applies
+- `src/state/coach.ts` · engineStateOf(game): givens + correct entries − coachElims (never user notes); stepFor
+- `src/state/fx.ts` + `fxStore.ts` · events → animation plan (press, shake, unit/complete wave delays), transient
+- `src/state/progressStore.ts` · persisted settings (tilt, timer) + solved times
+- `src/state/bank.ts` · fetch public/puzzles.json (cached), pickPuzzle (prefers unsolved), countSolved
+- `src/state/safeStorage.ts` · localStorage that never throws
+- `src/ui/GameScreen.tsx` · layout: Board + Pad | CoachCard + ToolKeys; computes engine step + level-3 HintView
+- `src/ui/Board.tsx` · tilted tray (useTilt), 9×9 ARIA grid with box-gap tracks
+- `src/ui/Tile.tsx` · one cell: lift (hint roles) › wave › body (press, shake, dim, glow, digit drop-in)
+- `src/ui/Notes.tsx` · pencil marks pop/fade; struck marks get a drawn vermilion line
+- `src/ui/Pad.tsx` · 9 digit keys with remaining counts · `ToolKeys.tsx` · Notes/Erase/Undo/Redo/Hint
+- `src/ui/CoachCard.tsx` · angled card: hint ladder texts, seal stamp, solved + next puzzle
+- `src/ui/HomeScreen.tsx` · vertical wordmark, 4 level tiles, resume, settings toggles
+- `src/ui/useKeyboard.ts` · global keys (handleKey is unit-tested) · `useTilt.ts` · rest 9° / engaged 3° / idle 4 s
+- `src/ui/tilt.ts` · TILT constants + topToBottomScale (≥ 92% rule, tested) · `motion.ts` · spring presets, useSprings
+- `src/ui/hintView.ts` · HintContext: roles/struck/ghost candidates per cell at hint level ≥ 3
+- `src/ui/smoke.test.ts` · SSR render smoke tests (81 gridcells, labels, hint roles, home)
+- `src/ui/{Timer,RichText}.tsx`, `time.ts`, `seals.ts`, `levels.ts`, `useMediaQuery.ts` · small helpers
 - `src/engine/fixtures.ts` · real puzzle states + expected deductions for tests
 - `src/engine/types.ts` · Grid, Cands, EngineState, Step, TechniqueId, Focus, Level
 - `src/engine/grid.ts` · parse/serialise, UNITS/PEERS/CELL_UNITS, bitmask helpers, candidatesFromGrid
@@ -61,10 +81,10 @@ Cells are indexed 0–80 in code (`i = r*9 + c`, 0-based). Everything shown to t
 - `public/puzzles.json` · bank: 160 puzzles (40/level), verified by `src/engine/bank.test.ts`
 
 ## State Log (newest first, max 8 lines, each ≤ 1 line)
+- Phase 2 built (board, motion, input, store, persistence, home); needs user's visual pass on desktop + phone. Next: Phase 3.
 - Direction picked: C "Depth" — 9° resting tilt → 3° on input, back after 4 s; top row ≥ 92% size; off on phones. /lab deleted.
 - Phase 1 complete: bank 160 (40/level) committed + tested; slow generator tests in `npm run test:slow`, CI runs both.
 - Decision: engine imports use `.ts` extensions so gen-bank runs on plain `node` (no tsx dependency).
 - Decision: generator adds a local-search climb; greedy carving alone gave ~0% Hard. Hard ≈ 2–3 s/puzzle, Expert ≈ 0.3 s.
-- Decision: grade ranks by ladder order, not weight (hiddenPair and nakedTriple both weigh 3).
 - Env: run npm via PowerShell; Git Bash's path casing loads vitest twice ("reading 'config'").
 - Phase 0 done: scaffold, tokens, fixtures, Pages workflow, skills. Next: Phase 1 engine.
