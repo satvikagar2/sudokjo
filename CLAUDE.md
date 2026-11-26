@@ -42,16 +42,28 @@ Cells are indexed 0–80 in code (`i = r*9 + c`, 0-based). Everything shown to t
 - `src/index.css` · global reset, lacquer background, imports tokens + keys
 - `src/styles/tokens.css` · design tokens (colours, type scale, spacing, shadows, motion) + `[data-theme='morning']`
 - `src/styles/keys.css` · shared physical-key styles (`.key`, `[data-primary]`, `aria-pressed`)
-- `src/state/game.ts` · pure game logic: input/notes/erase/undo/redo/applyStep → {game, events}; conflicts, win
-- `src/state/gameStore.ts` · Zustand store over game.ts; persisted (no history); hint key walks levels 1–4 then applies
+- `src/state/game.ts` · pure game logic: input/notes/erase/undo/redo/applyStep → {game, events}; conflicts, win, mistakes
+- `src/state/controls.ts` · deepenHint (counts hints), reset, reveal (Solve → revealed), setAutoNotes, filledFraction, remaining
+- `src/state/autoNotes.ts` · basic candidates for auto notes; refill after erase
+- `src/state/highlight.ts` · focusDigit (selected or pad digit), blocked (hatch: "d can't go here")
+- `src/state/gameStore.ts` · Zustand store: active game + one saved game per level, padDigit, pause + clock, stats side effects
+- `src/state/saves.ts` · persistedGame/validGame/stash/without/validSaved (save-file shape)
+- `src/state/clock.ts` · pure elapsed-only clock (playDelta ignores gaps > 4 s: sleep can't inflate)
+- `src/state/stats.ts` + `statsStore.ts` · stats reducer, streaks, techniques, migrateStats; key `sudokjo.stats` (v1)
+- `src/state/backup.ts` · export/import JSON (stats, solved, settings, saved games)
+- `src/state/uiStore.ts` · transient UI: coachOpen (portrait sheet), labelsHeld (Alt/long-press)
 - `src/state/coach.ts` · engineStateOf(game): givens + correct entries − coachElims (never user notes); stepFor
-- `src/state/fx.ts` + `fxStore.ts` · events → animation plan (press, shake, unit/complete wave delays), transient
-- `src/state/progressStore.ts` · persisted settings (tilt, timer) + solved times
+- `src/state/fx.ts` + `fxStore.ts` · events → animation plan (press, shake, worm path/delays, complete wave, reveal ripple)
+- `src/state/progressStore.ts` · persisted settings (tilt, timer, showLabels, shortNotation) + solved times
 - `src/state/bank.ts` · fetch public/puzzles.json (cached), pickPuzzle (prefers unsolved), countSolved
 - `src/state/safeStorage.ts` · localStorage that never throws
-- `src/ui/GameScreen.tsx` · layout: Board + Pad | CoachCard + ToolKeys; computes engine step + level-3 HintView
-- `src/ui/Board.tsx` · tilted tray (useTilt), 9×9 ARIA grid with box-gap tracks
-- `src/ui/Tile.tsx` · one cell: lift (hint roles) › wave › body (press, shake, dim, glow, digit drop-in)
+- `src/ui/GameScreen.tsx` + `.css` · 100dvh no-scroll layout (landscape side column / portrait strip + coach sheet); step + HintView
+- `src/ui/GameMenu.tsx` · ⋯ menu: auto notes, label settings, Reset/Solve (Confirm) · `Confirm.tsx` · native dialog slip
+- `src/ui/PauseCover.tsx` · frosted board cover · `useGameClock.ts` · 1 s clock tick, pause on hidden/blur
+- `src/ui/SavedTick.tsx` · "Saved ✓" after each move · `StatsScreen.tsx` · stats, seals, export/import/reset
+- `src/ui/Board.tsx` · tilted tray (useTilt), 9×9 ARIA grid (grid at translateZ 6px), long-press = labels
+- `src/ui/BoardLabels.tsx` · row/col numbers in tray margin, box watermarks (coach box / Alt / Show labels)
+- `src/ui/Tile.tsx` · one cell: shadow + lift (selected-empty rise, hint roles) › wave (worm) › flat body (press, gold, hatch)
 - `src/ui/Notes.tsx` · pencil marks pop/fade; struck marks get a drawn vermilion line
 - `src/ui/Pad.tsx` · 9 digit keys with remaining counts · `ToolKeys.tsx` · Notes/Erase/Undo/Redo/Hint
 - `src/ui/CoachCard.tsx` · angled card: hint ladder texts, seal stamp, solved + next puzzle
@@ -59,7 +71,7 @@ Cells are indexed 0–80 in code (`i = r*9 + c`, 0-based). Everything shown to t
 - `src/ui/useKeyboard.ts` · global keys (handleKey is unit-tested) · `useTilt.ts` · rest 9° / engaged 3° / idle 4 s
 - `src/ui/tilt.ts` · TILT constants + topToBottomScale (≥ 92% rule, tested) · `motion.ts` · spring presets, useSprings
 - `src/ui/hintView.ts` · HintContext: roles/struck/ghost candidates per cell at hint level ≥ 3
-- `src/ui/smoke.test.ts` · SSR render smoke tests (81 gridcells, labels, hint roles, home)
+- `src/ui/smoke.test.ts` · SSR render smoke tests (81 gridcells, labels, hint roles, home, stats)
 - `src/ui/{Timer,RichText}.tsx`, `time.ts`, `seals.ts`, `levels.ts`, `useMediaQuery.ts` · small helpers
 - `src/engine/fixtures.ts` · real puzzle states + expected deductions for tests
 - `src/engine/types.ts` · Grid, Cands, EngineState, Step, TechniqueId, Focus, Level
@@ -70,8 +82,9 @@ Cells are indexed 0–80 in code (`i = r*9 + c`, 0-based). Everything shown to t
 - `src/engine/state.ts` · createState (computes solution), applyStep, blankState
 - `src/engine/techniques/*.ts` · one finder per technique; shared util/subsets/fish; index = LADDER, weights, levels, names
 - `src/engine/nextStep.ts` · nextStep (easiest step or NO_STEP), solveByLogic
-- `src/engine/hints/` · templates.ts (4 texts per technique), phrases.ts, hint.ts (buildHint/hintLadder data)
-- `src/engine/explainCells.ts` · decided / lockedSet / notYet answers for selected cells
+- `src/engine/hints/` · templates.ts (hintMarkup / hintTexts(step, style)), phrases.ts, hint.ts (buildHint/hintLadder)
+- `src/engine/markup.ts` · coach-text tokens [[c:]] [[row:]] [[col:]] [[box:]] [[t:id:text]] → words or short; segments
+- `src/engine/explainCells.ts` · decided / lockedSet / notYet answers for selected cells (markup + short text)
 - `src/engine/check.ts` · wrongEntries, badNotes, conflicts
 - `src/engine/grade.ts` · grade(puzzle): level, hardest, score, usage; techniqueRank
 - `src/engine/generate.ts` · carve (symmetric pairs, level-capped) + climb (local search) → generate(rng, level)
@@ -81,6 +94,7 @@ Cells are indexed 0–80 in code (`i = r*9 + c`, 0-based). Everything shown to t
 - `public/puzzles.json` · bank: 160 puzzles (40/level), verified by `src/engine/bank.test.ts`
 
 ## State Log (newest first, max 8 lines, each ≤ 1 line)
+- Phase 3 Part A done (flicker fix, rise, gold/hatch, worm, saves+stats, pause, no-scroll layout, ⋯ menu, labels+words). Next: Part B items 10–13.
 - Phase 2 built (board, motion, input, store, persistence, home); needs user's visual pass on desktop + phone. Next: Phase 3.
 - Direction picked: C "Depth" — 9° resting tilt → 3° on input, back after 4 s; top row ≥ 92% size; off on phones. /lab deleted.
 - Phase 1 complete: bank 160 (40/level) committed + tested; slow generator tests in `npm run test:slow`, CI runs both.

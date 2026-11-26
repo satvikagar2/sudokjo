@@ -31,7 +31,7 @@ Each phase ends with `/test` then `/wrap`. Stretch ideas go in "Later", never in
 - Done when: a full puzzle can be played on desktop and phone, nothing generic-looking.
 
 ## Phase 3 — Coach (skill: hint-engine + design-system)
-- [ ] Coach slip beside board (bottom sheet on mobile)
+- [x] Coach slip beside board (bottom sheet on mobile)
 - [ ] Hint ladder button: each press goes one level deeper; level 3 highlights roles on the board
 - [ ] Animated eliminations (candidate struck through, then fades) and placement
 - [ ] Quick chips: "Hint", "Why?", "How do I choose?" (select cells first), "Check my work"
