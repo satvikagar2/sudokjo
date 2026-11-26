@@ -140,6 +140,22 @@ export function HomeScreen({ bank, error, onRetry, onPick, onResume, onStats }: 
           >
             Timer
           </button>
+          <button
+            type="button"
+            className="key"
+            aria-pressed={settings.showLabels}
+            onClick={() => setSetting('showLabels', !settings.showLabels)}
+          >
+            Show labels
+          </button>
+          <button
+            type="button"
+            className="key"
+            aria-pressed={settings.shortNotation}
+            onClick={() => setSetting('shortNotation', !settings.shortNotation)}
+          >
+            Short notation
+          </button>
           <button type="button" className="key" onClick={onStats}>
             Stats
           </button>

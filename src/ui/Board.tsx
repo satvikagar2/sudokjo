@@ -1,18 +1,30 @@
 // The board: a lacquer tray resting at a gentle tilt, 81 thick paper tiles. DOM, not WebGL.
+// Row/column numbers sit in the tray margin; box numbers appear on demand (BoardLabels.tsx).
 import { motion } from 'motion/react'
+import { useRef } from 'react'
+import { useProgress } from '../state/progressStore.ts'
+import { useUi } from '../state/uiStore.ts'
 import './Board.css'
+import { BoxMarks, EdgeLabels, track } from './BoardLabels.tsx'
 import { SPRING, useSprings } from './motion.ts'
 import { TILT } from './tilt.ts'
 import { Tile } from './Tile.tsx'
 import { useTilt } from './useTilt.ts'
 
 const ROWS = Array.from({ length: 9 }, (_, r) => r)
-/** Grid track for row/col k: tracks 4 and 8 are the extra gap between boxes. */
-const track = (k: number) => k + Math.floor(k / 3) + 1
+const LONG_PRESS_MS = 450
 
-export function Board() {
+/** `boxes`: boxes the coach is talking about (0-based) — their numbers show. */
+export function Board({ boxes = [] }: { boxes?: readonly number[] }) {
   const { angle, won } = useTilt()
   const { t } = useSprings()
+  const always = useProgress((s) => s.settings.showLabels)
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const hold = (on: boolean) => {
+    clearTimeout(timer.current)
+    if (on) timer.current = setTimeout(() => useUi.getState().setLabelsHeld(true), LONG_PRESS_MS)
+    else useUi.getState().setLabelsHeld(false)
+  }
   return (
     <div className="board-stage" style={{ perspective: `${TILT.perspective}px` }}>
       <motion.div
@@ -22,7 +34,16 @@ export function Board() {
         transition={won ? { ...t(SPRING.settle), delay: 0.9 } : t(SPRING.tilt)}
       >
         <span className="board-shadow" aria-hidden />
-        <div className="tray">
+        <div
+          className="tray"
+          data-labels-always={always || undefined}
+          onPointerDown={() => hold(true)}
+          onPointerUp={() => hold(false)}
+          onPointerCancel={() => hold(false)}
+          onPointerLeave={() => hold(false)}
+          onContextMenu={(e) => e.preventDefault()}
+        >
+          <EdgeLabels />
           <div className="grid" role="grid" aria-label="Sudoku board" aria-rowcount={9} aria-colcount={9}>
             {ROWS.map((r) => (
               <div role="row" className="grid-row" key={r}>
@@ -37,6 +58,7 @@ export function Board() {
                 ))}
               </div>
             ))}
+            <BoxMarks boxes={boxes} />
           </div>
         </div>
       </motion.div>

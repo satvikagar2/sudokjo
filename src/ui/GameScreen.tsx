@@ -1,6 +1,8 @@
 // Game screen: top bar, tilted board, pad + tool keys + coach. Layout is pure CSS (GameScreen.css):
 // side column in landscape, pad strip + bottom-sheet coach in portrait. Never scrolls.
 import { useMemo } from 'react'
+import { hintMarkup } from '../engine/hints/templates.ts'
+import { boxesIn } from '../engine/markup.ts'
 import { nextStep } from '../engine/nextStep.ts'
 import { engineStateOf } from '../state/coach.ts'
 import { useGame } from '../state/gameStore.ts'
@@ -47,6 +49,12 @@ export function GameScreen({ onHome, onNext }: { onHome?: () => void; onNext?: (
     [step, state, hintLevel, won],
   )
 
+  // Boxes the coach's visible hint text mentions: their numbers show on the board.
+  const boxes = useMemo(
+    () => (step && hintLevel > 0 && !won ? hintMarkup(step).slice(0, hintLevel).flatMap(boxesIn) : []),
+    [step, hintLevel, won],
+  )
+
   if (!step) return null
   return (
     <div className="game">
@@ -75,7 +83,7 @@ export function GameScreen({ onHome, onNext }: { onHome?: () => void; onNext?: (
         <section className="game-board" aria-label="Board">
           <div className="game-board-wrap">
             <HintContext.Provider value={view}>
-              <Board />
+              <Board boxes={boxes} />
             </HintContext.Provider>
             <PauseCover />
           </div>

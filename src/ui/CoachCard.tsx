@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { hintTexts } from '../engine/hints/templates.ts'
 import type { Step } from '../engine/types.ts'
+import { useProgress } from '../state/progressStore.ts'
 import type { HintLevel } from '../state/game.ts'
 import './CoachCard.css'
 import { SPRING, useSprings } from './motion.ts'
@@ -23,7 +24,8 @@ type Props = {
 
 export function CoachCard({ step, level, won, revealed = false, elapsed, onNext }: Props) {
   const { t } = useSprings()
-  const texts = hintTexts(step)
+  const short = useProgress((s) => s.settings.shortNotation)
+  const texts = hintTexts(step, short ? 'short' : 'words')
   const shown = texts.slice(0, level)
   const stamp = won ? (revealed ? null : '✓') : level >= 2 ? SEAL[step.technique] : null
   return (

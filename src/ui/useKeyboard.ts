@@ -4,6 +4,7 @@
 // Esc deselects.
 import { useEffect } from 'react'
 import { useGame } from '../state/gameStore.ts'
+import { useUi } from '../state/uiStore.ts'
 
 const MOVES: Record<string, [number, number]> = {
   ArrowUp: [-1, 0],
@@ -67,7 +68,20 @@ export function useKeyboard(): void {
       if (t instanceof HTMLElement && t.closest('input, textarea, select, [contenteditable="true"]')) return
       if (handleKey(e)) e.preventDefault()
     }
+    // Holding Alt shows the box numbers.
+    const held = (on: boolean) => useUi.getState().setLabelsHeld(on)
+    const altDown = (e: KeyboardEvent) => e.key === 'Alt' && held(true)
+    const altUp = (e: KeyboardEvent) => e.key === 'Alt' && held(false)
+    const off = () => held(false)
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    window.addEventListener('keydown', altDown)
+    window.addEventListener('keyup', altUp)
+    window.addEventListener('blur', off)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('keydown', altDown)
+      window.removeEventListener('keyup', altUp)
+      window.removeEventListener('blur', off)
+    }
   }, [])
 }

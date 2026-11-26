@@ -1,10 +1,11 @@
 // Small phrasing helpers shared by hint templates.
-import { cellList, focusName, listWords } from '../notation.ts'
+import { mCells, mRegions } from '../markup.ts'
+import { listWords } from '../notation.ts'
 import type { CellDigit, Focus, Role, Step } from '../types.ts'
 
-/** Capitalise a sentence start — except cell names, which always stay "r1c2". */
+/** Capitalise a sentence start. Markup tokens are left alone: the renderer capitalises them. */
 export const cap = (s: string): string =>
-  /^r[1-9]c[1-9]/.test(s) ? s : s.charAt(0).toUpperCase() + s.slice(1)
+  s.startsWith('[[') ? s : s.charAt(0).toUpperCase() + s.slice(1)
 
 /** "the digit 4" / "the digits 2 and 7". */
 export const theDigits = (ds: readonly number[]): string =>
@@ -17,7 +18,7 @@ export const digitWords = (ds: readonly number[], joiner = 'and'): string => {
   return `${w.slice(0, -1).join(', ')} ${joiner} ${w[w.length - 1]}`
 }
 
-export const regions = (fs: readonly Focus[]): string => listWords(fs.map(focusName))
+export const regions = (fs: readonly Focus[]): string => mRegions(fs)
 
 /** Cells with a given role, in step order. */
 export const withRole = (step: Step, role: Role): number[] =>
@@ -25,7 +26,7 @@ export const withRole = (step: Step, role: Role): number[] =>
 
 /** "Place 4 in r2c9." */
 export const placeText = (ps: readonly CellDigit[]): string =>
-  ps.map((p) => `Place ${p.digit} in ${cellList([p.cell])}.`).join(' ')
+  ps.map((p) => `Place ${p.digit} in ${mCells([p.cell])}.`).join(' ')
 
 /**
  * Eliminations grouped so cells losing the same digits share a sentence:
@@ -43,7 +44,7 @@ export function removeText(es: readonly CellDigit[]): string {
     byDigits.set(key, g)
   }
   return [...byDigits.values()]
-    .map((g) => `Remove ${digitWords(g.digits)} from ${cellList(g.cells.sort((a, b) => a - b))}.`)
+    .map((g) => `Remove ${digitWords(g.digits)} from ${mCells(g.cells.sort((a, b) => a - b))}.`)
     .join(' ')
 }
 

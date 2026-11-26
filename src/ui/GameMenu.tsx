@@ -1,7 +1,8 @@
-// "⋯" on the top bar: Auto notes toggle, Reset and Solve (both confirmed first).
+// "⋯" on the top bar: Auto notes, label settings, Reset and Solve (both confirmed first).
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { useGame } from '../state/gameStore.ts'
+import { useProgress } from '../state/progressStore.ts'
 import { Confirm } from './Confirm.tsx'
 import './GameMenu.css'
 import { SPRING, useSprings } from './motion.ts'
@@ -13,6 +14,8 @@ export function GameMenu() {
   const [ask, setAsk] = useState<Ask>(null)
   const autoNotes = useGame((s) => s.game?.autoNotes ?? false)
   const playing = useGame((s) => s.game?.status === 'playing')
+  const settings = useProgress((s) => s.settings)
+  const setSetting = useProgress((s) => s.setSetting)
   const root = useRef<HTMLDivElement>(null)
   const { t } = useSprings()
 
@@ -70,6 +73,21 @@ export function GameMenu() {
                 {autoNotes ? 'On' : 'Off'}
               </span>
             </button>
+            {(['showLabels', 'shortNotation'] as const).map((k) => (
+              <button
+                key={k}
+                type="button"
+                role="menuitemcheckbox"
+                aria-checked={settings[k]}
+                className="menu-item"
+                onClick={() => setSetting(k, !settings[k])}
+              >
+                <span>{k === 'showLabels' ? 'Show labels' : 'Short notation (r3c5)'}</span>
+                <span className="menu-check" aria-hidden>
+                  {settings[k] ? 'On' : 'Off'}
+                </span>
+              </button>
+            ))}
             <button type="button" role="menuitem" className="menu-item" onClick={() => choose('reset')}>
               Reset puzzle…
             </button>

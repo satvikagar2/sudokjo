@@ -9,17 +9,18 @@ import {
   popcount,
   unitFocus,
 } from './grid.ts'
-import { hintTexts } from './hints/templates.ts'
+import { hintMarkup } from './hints/templates.ts'
 import { cap, digitWords, removeText } from './hints/phrases.ts'
 import { nextStep } from './nextStep.ts'
-import { cellList, cellName, digitSet, focusName, listWords } from './notation.ts'
+import { mCell, mCells, mFocus, mRegions, renderText } from './markup.ts'
+import { digitSet } from './notation.ts'
 import { hiddenSingleInUnit } from './techniques/hiddenSingle.ts'
 import { TECHNIQUE_NAME } from './techniques/index.ts'
 import { makeStep, tidy, unitHasDigit } from './techniques/util.ts'
 import type { CellDigit, EngineState, Focus, Step } from './types.ts'
 
 export type Explanation =
-  | { kind: 'decided'; cell: number; digit: number; step: Step; text: string }
+  | { kind: 'decided'; cell: number; digit: number; step: Step; text: string; markup: string }
   | {
       kind: 'lockedSet'
       setType: 'naked' | 'hidden'
@@ -29,8 +30,12 @@ export type Explanation =
       eliminations: CellDigit[]
       settledBy: Focus[]
       text: string
+      markup: string
     }
-  | { kind: 'notYet'; step: Step; text: string }
+  | { kind: 'notYet'; step: Step; text: string; markup: string }
+
+/** `markup` for the coach UI (see markup.ts); `text` = the same in short r#c# notation. */
+const both = (markup: string) => ({ markup, text: renderText(markup, 'short') })
 
 /** A single (full house, naked or hidden) that lands on this cell, if any. */
 function forcedStep(s: EngineState, cell: number): Step | null {
@@ -101,14 +106,16 @@ export function explainCells(s: EngineState, cells: readonly number[]): Explanat
   for (const cell of empty) {
     const step = forcedStep(s, cell)
     if (!step) continue
-    const where = focusName(step.focus[0])
+    const where = mFocus(step.focus[0])
     const name = TECHNIQUE_NAME[step.technique]
     return {
       kind: 'decided',
       cell,
       digit: step.placements[0].digit,
       step,
-      text: `${cellName(cell)} is already decided, so you don't need to choose. Look at what ${where} still needs: it's a ${name}.`,
+      ...both(
+        `${mCell(cell)} is already decided, so you don't need to choose. Look at what ${where} still needs: it's a ${name}.`,
+      ),
     }
   }
 
@@ -123,7 +130,7 @@ export function explainCells(s: EngineState, cells: readonly number[]): Explanat
         : null
     if (found) {
       const settledBy = settlers(empty, shared)
-      const where = focusName(unitFocus(found.unit))
+      const where = mFocus(unitFocus(found.unit))
       const why =
         found.setType === 'naked'
           ? `they hold ${digitSet(found.digits)} between them, so ${digitWords(found.digits)} can go nowhere else in ${where}`
@@ -131,7 +138,7 @@ export function explainCells(s: EngineState, cells: readonly number[]): Explanat
       const use = found.elims.length > 0 ? ` Use that: ${removeText(found.elims)}` : ''
       const later =
         settledBy.length > 0
-          ? ` ${cap(listWords(settledBy.map(focusName)))} will settle which is which later.`
+          ? ` ${cap(mRegions(settledBy))} will settle which is which later.`
           : ''
       return {
         kind: 'lockedSet',
@@ -140,7 +147,7 @@ export function explainCells(s: EngineState, cells: readonly number[]): Explanat
         unit: unitFocus(found.unit),
         eliminations: found.elims,
         settledBy,
-        text: `Nothing decides between ${cellList(empty)} yet: ${why}.${use}${later}`,
+        ...both(`Nothing decides between ${mCells(empty)} yet: ${why}.${use}${later}`),
       }
     }
   }
@@ -149,7 +156,7 @@ export function explainCells(s: EngineState, cells: readonly number[]): Explanat
   return {
     kind: 'notYet',
     step,
-    text: `These cells don't decide each other yet. Try somewhere else first. ${hintTexts(step)[0]}`,
+    ...both(`These cells don't decide each other yet. Try somewhere else first. ${hintMarkup(step)[0]}`),
   }
 }
 

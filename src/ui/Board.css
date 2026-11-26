@@ -19,9 +19,12 @@
   pointer-events: none;
 }
 .tray {
+  --pad: 18px;
+  --tracks: repeat(3, 1fr) var(--box-extra) repeat(3, 1fr) var(--box-extra) repeat(3, 1fr);
+  --box-extra: calc(var(--gap-box) - 2 * var(--gap-cell));
   position: relative;
   container-type: inline-size;
-  padding: 18px;
+  padding: var(--pad);
   background: var(--lacquer-2);
   border-radius: var(--radius-tray);
   transform-style: preserve-3d;
@@ -32,10 +35,9 @@
     var(--shadow-tray-inset);
 }
 .grid {
-  --box-extra: calc(var(--gap-box) - 2 * var(--gap-cell));
   display: grid;
-  grid-template-columns: repeat(3, 1fr) var(--box-extra) repeat(3, 1fr) var(--box-extra) repeat(3, 1fr);
-  grid-template-rows: repeat(3, 1fr) var(--box-extra) repeat(3, 1fr) var(--box-extra) repeat(3, 1fr);
+  grid-template-columns: var(--tracks);
+  grid-template-rows: var(--tracks);
   gap: var(--gap-cell);
   aspect-ratio: 1;
   transform-style: preserve-3d;
@@ -254,8 +256,78 @@
     0 8px 10px -4px color-mix(in srgb, var(--void) 60%, transparent);
 }
 
+/* ---- row/column numbers in the tray margin ---- */
+.labels {
+  position: absolute;
+  display: grid;
+  gap: var(--gap-cell);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1;
+  color: color-mix(in srgb, var(--text-dim) 60%, transparent);
+  pointer-events: none;
+  user-select: none;
+}
+.labels-cols {
+  top: 0;
+  left: var(--pad);
+  right: var(--pad);
+  height: var(--pad);
+  grid-template-columns: var(--tracks);
+  align-items: center;
+  justify-items: center;
+}
+.labels-rows {
+  left: 0;
+  top: var(--pad);
+  bottom: var(--pad);
+  width: var(--pad);
+  grid-template-rows: var(--tracks);
+  align-items: center;
+  justify-items: center;
+}
+.labels span {
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.labels span[data-on] {
+  color: var(--text);
+}
+
+/* ---- box numbers: a faint watermark over each box, on demand ---- */
+.box-mark {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 20cqi;
+  line-height: 1;
+  color: color-mix(in srgb, var(--ink) 13%, transparent);
+  translate: 0 0 4px; /* above resting tiles, below lifted ones */
+  opacity: 0;
+  transition: opacity var(--dur-med) var(--ease-out);
+  pointer-events: none;
+  user-select: none;
+}
+.box-mark[data-show] {
+  opacity: 1;
+}
+.box-mark[data-named] {
+  color: color-mix(in srgb, var(--gold) 45%, transparent);
+}
+
 @media (max-width: 700px) {
   .tray {
-    padding: var(--space-2);
+    --pad: 14px;
+  }
+}
+/* smallest phones: no room for numbers unless the player asked for them */
+@media (max-width: 379px) {
+  .tray {
+    --pad: var(--space-2);
+  }
+  .tray[data-labels-always] {
+    --pad: 14px;
+  }
+  .tray:not([data-labels-always]) .labels {
+    display: none;
   }
 }

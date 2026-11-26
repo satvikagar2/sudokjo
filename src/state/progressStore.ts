@@ -3,7 +3,14 @@ import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { safeStorage } from './safeStorage.ts'
 
-export type Settings = { tilt: boolean; showTimer: boolean }
+export type Settings = {
+  tilt: boolean
+  showTimer: boolean
+  /** Box numbers always on, and row/column numbers even on the smallest phones. */
+  showLabels: boolean
+  /** Coach text in r3c5 / box 3 instead of plain words. */
+  shortNotation: boolean
+}
 export type Solved = { ms: number; at: number }
 
 type ProgressStore = {
@@ -13,7 +20,7 @@ type ProgressStore = {
   markSolved: (id: string, ms: number) => void
 }
 
-export const DEFAULT_SETTINGS: Settings = { tilt: true, showTimer: true }
+export const DEFAULT_SETTINGS: Settings = { tilt: true, showTimer: true, showLabels: false, shortNotation: false }
 
 export const useProgress = create<ProgressStore>()(
   persist(
