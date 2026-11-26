@@ -45,7 +45,8 @@ Cells are indexed 0–80 in code (`i = r*9 + c`, 0-based). Everything shown to t
 - `src/state/game.ts` · pure game logic: input/notes/erase/undo/redo/applyStep → {game, events}; conflicts, win, mistakes
 - `src/state/controls.ts` · deepenHint (counts hints), reset, reveal (Solve → revealed), setAutoNotes, filledFraction, remaining
 - `src/state/autoNotes.ts` · basic candidates for auto notes; refill after erase
-- `src/state/highlight.ts` · focusDigit (selected or pad digit), blocked (hatch: "d can't go here")
+- `src/state/highlight.ts` · focusDigit, blocked, gridMarks/marked (dim/hatch sets; painted by ui/useGridPainter)
+- `src/state/finish.ts` · Finish rule: ≤ 6 empty, no wrong digits, singles finish it (finishPlan) · `engine/singles.ts`
 - `src/state/gameStore.ts` · Zustand store: active game + one saved game per level, padDigit, pause + clock, stats side effects
 - `src/state/saves.ts` · persistedGame/validGame/stash/without/validSaved (save-file shape)
 - `src/state/clock.ts` · pure elapsed-only clock (playDelta ignores gaps > 4 s: sleep can't inflate)
@@ -53,7 +54,7 @@ Cells are indexed 0–80 in code (`i = r*9 + c`, 0-based). Everything shown to t
 - `src/state/backup.ts` · export/import JSON (stats, solved, settings, saved games)
 - `src/state/uiStore.ts` · transient UI: coachOpen (portrait sheet), labelsHeld (Alt/long-press)
 - `src/state/coach.ts` · engineStateOf(game): givens + correct entries − coachElims (never user notes); stepFor
-- `src/state/fx.ts` + `fxStore.ts` · events → animation plan (press, shake, worm path/delays, complete wave, reveal ripple)
+- `src/state/fx.ts` + `fxStore.ts` · events → animation plan: worm path/delays, solveTimeline (launch/hang/rain, ≤ 25 moving), reveal
 - `src/state/progressStore.ts` · persisted settings (tilt, timer, showLabels, shortNotation) + solved times
 - `src/state/bank.ts` · fetch public/puzzles.json (cached), pickPuzzle (prefers unsolved), countSolved
 - `src/state/safeStorage.ts` · localStorage that never throws
@@ -61,9 +62,13 @@ Cells are indexed 0–80 in code (`i = r*9 + c`, 0-based). Everything shown to t
 - `src/ui/GameMenu.tsx` · ⋯ menu: auto notes, label settings, Reset/Solve (Confirm) · `Confirm.tsx` · native dialog slip
 - `src/ui/PauseCover.tsx` · frosted board cover · `useGameClock.ts` · 1 s clock tick, pause on hidden/blur
 - `src/ui/SavedTick.tsx` · "Saved ✓" after each move · `StatsScreen.tsx` · stats, seals, export/import/reset
-- `src/ui/Board.tsx` · tilted tray (useTilt), 9×9 ARIA grid (grid at translateZ 6px), long-press = labels
+- `src/ui/Board.tsx` · tilted tray (useTilt), 9×9 ARIA grid (static GridCells memo), long-press = labels
+- `src/ui/useGridPainter.ts` · writes data-dim/hatch/gold/gn onto tiles from a store subscription (no React render)
+- `src/ui/paperTexture.ts` · newsprint grain PNG rendered once, installed as one stylesheet rule
 - `src/ui/BoardLabels.tsx` · row/col numbers in tray margin, box watermarks (coach box / Alt / Show labels)
-- `src/ui/Tile.tsx` · one cell: shadow + lift (selected-empty rise, hint roles) › wave (worm) › flat body (press, gold, hatch)
+- `src/ui/Tile.tsx` · one cell: shadows + lift › wave › body; re-renders only for its own state; no preserve-3d
+- `src/ui/useLift.ts` · interruptible pop (z 60, y −6, ×1.14) + landing squish · `useWave.ts` · worm + solve (WAAPI transforms)
+- `src/ui/SolvedCard.tsx` · card after the solve sequence · `FinishKey.tsx` · Finish key above the pad
 - `src/ui/Notes.tsx` · pencil marks pop/fade; struck marks get a drawn vermilion line
 - `src/ui/Pad.tsx` · 9 digit keys with remaining counts · `ToolKeys.tsx` · Notes/Erase/Undo/Redo/Hint
 - `src/ui/CoachCard.tsx` · angled card: hint ladder texts, seal stamp, solved + next puzzle
@@ -94,11 +99,11 @@ Cells are indexed 0–80 in code (`i = r*9 + c`, 0-based). Everything shown to t
 - `public/puzzles.json` · bank: 160 puzzles (40/level), verified by `src/engine/bank.test.ts`
 
 ## State Log (newest first, max 8 lines, each ≤ 1 line)
+- Fixes pass: perf (539→19 layers; profile via headless Edge CDP), newsprint board, bigger board, pop/worm/solve, auto-notes mask, Finish. Next: Phase 3 Part B 10–13.
+- Perf rules: no preserve-3d inside the board; no data URIs in CSS vars; waves = WAAPI transform strings; promote wave tiles together.
 - Phase 3 Part A done (flicker fix, rise, gold/hatch, worm, saves+stats, pause, no-scroll layout, ⋯ menu, labels+words). Next: Part B items 10–13.
 - Phase 2 built (board, motion, input, store, persistence, home); needs user's visual pass on desktop + phone. Next: Phase 3.
 - Direction picked: C "Depth" — 9° resting tilt → 3° on input, back after 4 s; top row ≥ 92% size; off on phones. /lab deleted.
 - Phase 1 complete: bank 160 (40/level) committed + tested; slow generator tests in `npm run test:slow`, CI runs both.
 - Decision: engine imports use `.ts` extensions so gen-bank runs on plain `node` (no tsx dependency).
 - Decision: generator adds a local-search climb; greedy carving alone gave ~0% Hard. Hard ≈ 2–3 s/puzzle, Expert ≈ 0.3 s.
-- Env: run npm via PowerShell; Git Bash's path casing loads vitest twice ("reading 'config'").
-- Phase 0 done: scaffold, tokens, fixtures, Pages workflow, skills. Next: Phase 1 engine.
