@@ -1,7 +1,7 @@
 // Earned technique seals in the coach header (ladder order). A seal earned while the panel is on
 // screen is stamped in: big and rotated, then pressed down into place.
 import { motion } from 'motion/react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useState } from 'react'
 import { LADDER, TECHNIQUE_NAME } from '../engine/techniques/index.ts'
 import type { TechniqueId } from '../engine/types.ts'
 import { useStats } from '../state/statsStore.ts'
@@ -13,9 +13,8 @@ const ORDER: TechniqueId[] = [...new Set(LADDER.map((r) => r.id))]
 export function SealRow() {
   const techniques = useStats((s) => s.stats.techniques)
   const earned = ORDER.filter((id) => (techniques[id]?.uses ?? 0) > 0)
-  const seen = useRef<Set<TechniqueId> | null>(null)
-  seen.current ??= new Set(earned)
-  const known = seen.current
+  // seals already shown (mutable set held for the component's life; updated after each render)
+  const [known] = useState(() => new Set(earned))
   useEffect(() => {
     for (const id of earned) known.add(id)
   })

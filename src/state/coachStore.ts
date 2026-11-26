@@ -1,6 +1,7 @@
 // Transient coach state (never persisted): notes the chips add under the hint ladder, the
 // "How do I choose?" cell picking, and the cells a hovered link in coach text points at.
 import { create } from 'zustand'
+import type { Focus } from '../engine/types.ts'
 import type { HintLevel } from './game.ts'
 
 export type CoachNoteKind = 'check' | 'choose' | 'idea' | 'pick'
@@ -22,15 +23,17 @@ type CoachStore = {
   notes: CoachNote[]
   picking: boolean
   picked: number[]
-  /** Cells outlined in gold while a board reference in coach text is hovered / tapped. */
+  /** What a hovered / tapped board reference in coach text outlines in gold: loose cells, or a
+   * whole row / column / box (one outline around the region). */
   link: number[]
+  region: Focus | null
   /** Consecutive "Check my work" presses on the same digits. */
   checks: { entries: readonly number[] | null; count: number }
   add: (note: Omit<CoachNote, 'id'>) => void
   startPick: (cells: number[]) => void
   togglePick: (i: number) => void
   endPick: () => void
-  setLink: (cells: number[]) => void
+  setLink: (cells: number[], region?: Focus | null) => void
   countCheck: (entries: readonly number[]) => number
   clear: () => void
 }
@@ -43,6 +46,7 @@ export const useCoach = create<CoachStore>((set, get) => ({
   picking: false,
   picked: [],
   link: [],
+  region: null,
   checks: { entries: null, count: 0 },
   add: (note) =>
     set((s) => ({
@@ -59,10 +63,11 @@ export const useCoach = create<CoachStore>((set, get) => ({
       return { picked: [...s.picked, i].slice(-MAX_PICK) }
     }),
   endPick: () => set({ picking: false, picked: [] }),
-  setLink: (cells) => {
-    const cur = get().link
-    if (cur.length === cells.length && cur.every((c, k) => c === cells[k])) return
-    set({ link: cells })
+  setLink: (cells, region = null) => {
+    const { link, region: r } = get()
+    const sameCells = link.length === cells.length && link.every((c, k) => c === cells[k])
+    const sameRegion = r === region || (!!r && !!region && r.kind === region.kind && r.index === region.index)
+    if (!sameCells || !sameRegion) set({ link: cells, region })
   },
   countCheck: (entries) => {
     const prev = get().checks
@@ -70,7 +75,8 @@ export const useCoach = create<CoachStore>((set, get) => ({
     set({ checks: { entries, count } })
     return count
   },
-  clear: () => set({ notes: [], picking: false, picked: [], link: [], checks: { entries: null, count: 0 } }),
+  clear: () =>
+    set({ notes: [], picking: false, picked: [], link: [], region: null, checks: { entries: null, count: 0 } }),
 }))
 
 /** Notes that belong to the board on screen. */

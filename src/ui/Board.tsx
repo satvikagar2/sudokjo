@@ -60,6 +60,7 @@ export function Board({ boxes = [] }: { boxes?: readonly number[] }) {
           >
             <GridCells />
             <BoxMarks boxes={boxes} />
+            <span className="link-region" aria-hidden />
           </div>
         </div>
       </motion.div>
