@@ -37,7 +37,7 @@ export const Tile = memo(function Tile({ i }: { i: number }) {
   const glow = useRef<HTMLSpanElement>(null)
 
   const press = useCallback(() => {
-    if (!reduced) animate(body.current, { z: [-3, 0], scale: [0.965, 1] }, SPRING.press)
+    if (!reduced) animate(body.current, { scale: [0.94, 1] }, SPRING.press)
   }, [reduced, animate, body])
 
   const pressSeq = useFx((s) => (s.press.cells.includes(i) ? s.press.seq : 0))
@@ -102,9 +102,9 @@ export const Tile = memo(function Tile({ i }: { i: number }) {
               <motion.span
                 key={digit}
                 className="tile-digit"
-                initial={{ z: 18, y: -4, opacity: 0 }}
-                animate={{ z: 0, y: 0, opacity: 1 }}
-                exit={{ z: 14, opacity: 0, transition: t(SPRING.digitOut) }}
+                initial={{ scale: 1.35, y: -4, opacity: 0 }}
+                animate={{ scale: 1, y: 0, opacity: 1 }}
+                exit={{ scale: 1.2, opacity: 0, transition: t(SPRING.digitOut) }}
                 transition={t(SPRING.digitIn)}
               >
                 {digit}

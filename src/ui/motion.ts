@@ -4,7 +4,7 @@ import { useReducedMotion, type Transition } from 'motion/react'
 const spring = (stiffness: number, damping: number): Transition => ({ type: 'spring', stiffness, damping })
 
 export const SPRING = {
-  press: spring(700, 16), // tile sinks ~3px and springs back
+  press: spring(700, 16), // tile squeezes to 94% and springs back (scale only: never below the tray)
   digitIn: spring(520, 15), // drop-in with a small bounce
   digitOut: spring(420, 34),
   noteIn: spring(560, 24),

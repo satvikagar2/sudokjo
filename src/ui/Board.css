@@ -40,6 +40,8 @@
   gap: var(--gap-cell);
   aspect-ratio: 1;
   transform-style: preserve-3d;
+  /* tiles never share the tray's plane: coplanar layers in one 3D context flicker when the tilt moves */
+  transform: translateZ(1px);
 }
 .grid-row {
   display: contents;
@@ -56,6 +58,9 @@
   position: relative;
   width: 100%;
   height: 100%;
+}
+.tile,
+.tile-wave {
   transform-style: preserve-3d;
 }
 .tile {
@@ -64,6 +69,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .tile-body {
+  transform-style: flat; /* one flattened layer: dim, glow, digit and notes can't depth-fight */
   display: grid;
   place-items: center;
   border-radius: var(--radius-tile);
