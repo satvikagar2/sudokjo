@@ -9,8 +9,7 @@ export const SPRING = {
   digitOut: spring(420, 34),
   noteIn: spring(560, 24),
   noteOut: spring(320, 36),
-  fade: spring(260, 34), // no overshoot: dims, glows
-  glowOut: spring(90, 22),
+  fade: spring(260, 34), // no overshoot: dims, fades
   lift: spring(240, 18), // hint roles / selected tile rising
   sink: spring(300, 30), // back down without dipping under the tray
   wormUp: { duration: 0.13, ease: [0.2, 0.8, 0.3, 1] } as Transition, // a fast rise…

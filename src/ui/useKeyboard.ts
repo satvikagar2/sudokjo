@@ -30,7 +30,7 @@ export function handleKey(e: KeyboardEvent): boolean {
   if (digit) {
     const d = Number(digit[1])
     if (d === 0) s.erase()
-    else s.input(d, e.shiftKey ? true : undefined)
+    else s.pad(d, e.shiftKey ? true : undefined)
     return true
   }
   const mv = MOVES[e.key]

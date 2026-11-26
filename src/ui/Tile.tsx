@@ -9,6 +9,7 @@ import { useFx } from '../state/fxStore.ts'
 import { WAVE } from '../state/fx.ts'
 import { digitAt, isGiven } from '../state/game.ts'
 import { useGame } from '../state/gameStore.ts'
+import { blocked, focusDigit } from '../state/highlight.ts'
 import { useHintCell } from './hintView.ts'
 import { SPRING, useSprings } from './motion.ts'
 import { Notes } from './Notes.tsx'
@@ -26,11 +27,8 @@ export const Tile = memo(function Tile({ i }: { i: number }) {
     const sel = s.game?.selected ?? -1
     return sel >= 0 && sel !== i && sees(i, sel)
   })
-  const glowKey = useGame((s) => {
-    const g = s.game
-    if (!g || !digit || g.selected < 0 || g.selected === i) return ''
-    return digitAt(g, g.selected) === digit ? `${g.selected}:${digit}` : ''
-  })
+  const focus = useGame((s) => (s.game ? focusDigit(s.game, s.padDigit) : 0))
+  const hatch = useGame((s) => (s.game ? blocked(s.game, s.padDigit, i) : false))
   const conflict = useGame((s) => s.game?.conflicts.includes(i) ?? false)
   const select = useGame((s) => s.select)
   const { role, struck, ghost } = useHintCell(i)
@@ -38,7 +36,6 @@ export const Tile = memo(function Tile({ i }: { i: number }) {
 
   const [body, animate] = useAnimate<HTMLDivElement>()
   const wave = useRef<HTMLDivElement>(null)
-  const glow = useRef<HTMLSpanElement>(null)
 
   const press = useCallback(() => {
     if (!reduced) animate(body.current, { scale: [0.94, 1] }, SPRING.press)
@@ -65,17 +62,13 @@ export const Tile = memo(function Tile({ i }: { i: number }) {
     )
   }, [waveSeq, reduced, animate, i])
 
-  useEffect(() => {
-    if (!glowKey || reduced || !glow.current) return
-    const el = glow.current
-    animate(el, { opacity: 1 }, SPRING.fade).then(() => animate(el, { opacity: 0 }, SPRING.glowOut))
-  }, [glowKey, reduced, animate])
-
   const kind = given ? 'given' : digit ? 'entry' : 'empty'
   const label = `${cellName(i)}, ${digit ? digit : notes ? `empty, notes ${notesList(notes)}` : 'empty'}`
   const rising = selected && !digit
   const z = role ? LIFT[role] : rising ? RISE.z : 0
   const lifted = z > 0
+  const gold = focus > 0 && digit === focus
+  const goldNote = !digit && (notes | ghost) & (1 << focus) ? focus : 0
 
   return (
     <div
@@ -87,6 +80,8 @@ export const Tile = memo(function Tile({ i }: { i: number }) {
       data-role={role ?? undefined}
       data-selected={selected || undefined}
       data-conflict={conflict || undefined}
+      data-gold={gold || undefined}
+      data-hatch={hatch || undefined}
       onPointerDown={() => {
         select(i)
         press()
@@ -111,10 +106,11 @@ export const Tile = memo(function Tile({ i }: { i: number }) {
               className="tile-dim"
               aria-hidden
               initial={false}
-              animate={{ opacity: peer ? 1 : 0 }}
+              animate={{ opacity: peer && !hatch && !focus ? 1 : 0 }}
               transition={t(SPRING.fade)}
             />
-            <span className="tile-glow" aria-hidden ref={glow} />
+            <span className="tile-hatch" aria-hidden />
+            <span className="tile-gold" aria-hidden />
             <AnimatePresence initial={false}>
               {digit ? (
                 <motion.span
@@ -128,7 +124,7 @@ export const Tile = memo(function Tile({ i }: { i: number }) {
                   {digit}
                 </motion.span>
               ) : (
-                <Notes key="notes" mask={notes | ghost} struck={struck} />
+                <Notes key="notes" mask={notes | ghost} struck={struck} gold={goldNote} />
               )}
             </AnimatePresence>
           </div>

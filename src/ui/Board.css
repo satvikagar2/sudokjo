@@ -87,7 +87,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .tile-body {
-  transform-style: flat; /* one flattened layer: dim, glow, digit and notes can't depth-fight */
+  transform-style: flat; /* one flattened layer: overlays, digit and notes can't depth-fight */
   display: grid;
   place-items: center;
   border-radius: var(--radius-tile);
@@ -105,7 +105,8 @@
   box-shadow: var(--shadow-empty);
 }
 .tile-dim,
-.tile-glow {
+.tile-hatch,
+.tile-gold {
   position: absolute;
   inset: 0;
   border-radius: inherit;
@@ -114,9 +115,34 @@
 .tile-dim {
   background: color-mix(in srgb, var(--ink) 9%, transparent);
 }
-.tile-glow {
+/* focused digit: steady gold (fades in once, stays until the focus changes) */
+.tile-gold,
+.tile-hatch {
   opacity: 0;
-  box-shadow: inset 0 0 0 2px var(--gold), 0 0 14px 2px color-mix(in srgb, var(--gold) 55%, transparent);
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.tile-gold {
+  background: color-mix(in srgb, var(--gold) 70%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--gold) 80%, var(--ink));
+}
+.tile[data-gold] .tile-gold {
+  opacity: 1;
+}
+.tile[data-selected] .tile-gold {
+  box-shadow: inset 0 0 0 2px var(--vermilion);
+}
+/* "the focused digit can't go here": ink hatch, clearly not gold */
+.tile-hatch {
+  background:
+    repeating-linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--ink) 20%, transparent) 0 1.5px,
+      transparent 1.5px 6px
+    ),
+    color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.tile[data-hatch] .tile-hatch {
+  opacity: 1;
 }
 .tile[data-selected] .tile-body {
   box-shadow:
@@ -172,6 +198,15 @@
 }
 .note[data-struck] {
   color: var(--vermilion);
+}
+.note[data-gold] {
+  display: inline-grid;
+  place-items: center;
+  width: 1.45em;
+  height: 1.45em;
+  color: var(--ink);
+  background: var(--gold);
+  border-radius: 50%;
 }
 .note-strike {
   position: absolute;

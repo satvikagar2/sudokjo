@@ -10,7 +10,8 @@ const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9]
 export function Pad() {
   const left = useGame((s) => (s.game ? remaining(s.game).join(',') : ''))
   const noteMode = useGame((s) => s.game?.noteMode ?? false)
-  const input = useGame((s) => s.input)
+  const pad = useGame((s) => s.pad)
+  const padDigit = useGame((s) => s.padDigit)
   const { t } = useSprings()
   const counts = left.split(',').map(Number)
   return (
@@ -25,7 +26,8 @@ export function Pad() {
           aria-label={`${noteMode ? 'Pencil' : 'Enter'} ${d}, ${counts[d]} left`}
           whileTap={{ y: 2 }}
           transition={t(SPRING.press)}
-          onClick={() => input(d)}
+          aria-pressed={padDigit === d}
+          onClick={() => pad(d)}
         >
           <span className="pad-digit">{d}</span>
           <span className="key-hint">{counts[d]}</span>

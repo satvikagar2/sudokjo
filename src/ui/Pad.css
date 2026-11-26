@@ -24,6 +24,10 @@
   font-size: var(--fs-md);
   color: color-mix(in srgb, var(--ink) 65%, transparent);
 }
+.pad-key[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--gold) 70%, var(--paper));
+  border-color: var(--gold);
+}
 .pad-key .key-hint {
   color: color-mix(in srgb, var(--ink) 45%, transparent);
 }

@@ -11,11 +11,15 @@ import { safeStorage } from './safeStorage.ts'
 
 type GameStore = {
   game: GameState | null
+  /** Digit focused from the pad while no cell is selected (0 = none). Transient. */
+  padDigit: number
   start: (p: BankPuzzle) => void
   quit: () => void
   select: (i: number) => void
   move: (dr: number, dc: number) => void
   input: (d: number, asNote?: boolean) => void
+  /** Pad / digit key: enters into the selected cell, or focuses the digit when none is selected. */
+  pad: (d: number, asNote?: boolean) => void
   erase: () => void
   toggleNoteMode: () => void
   undo: () => void
@@ -65,11 +69,21 @@ export const useGame = create<GameStore>()(
       }
       return {
         game: null,
-        start: (p) => set({ game: G.newGame(p) }),
+        padDigit: 0,
+        start: (p) => set({ game: G.newGame(p), padDigit: 0 }),
         quit: () => set({ game: null }),
-        select: (i) => update((g) => G.select(g, i)),
+        select: (i) => {
+          update((g) => G.select(g, i))
+          if (get().padDigit) set({ padDigit: 0 })
+        },
         move: (dr, dc) => update((g) => G.moveSelection(g, dr, dc)),
         input: (d, asNote) => run((g) => G.input(g, d, asNote)),
+        pad: (d, asNote) => {
+          const g = get().game
+          if (!g) return
+          if (g.selected >= 0) get().input(d, asNote)
+          else set({ padDigit: get().padDigit === d ? 0 : d })
+        },
         erase: () => run(G.erase),
         toggleNoteMode: () => update((g) => G.setNoteMode(g, !g.noteMode)),
         undo: () => update(G.undo),
