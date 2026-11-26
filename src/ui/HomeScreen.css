@@ -39,6 +39,11 @@
   font-size: clamp(var(--fs-2xl), 7vw, var(--fs-3xl));
   line-height: 0.95;
 }
+.home-saved {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
 .home-resume {
   justify-self: start;
   grid-template-columns: auto auto;

@@ -29,8 +29,13 @@ export type GameState = {
   selected: number // -1 = none
   noteMode: boolean
   hintLevel: HintLevel
-  elapsed: number // ms
+  elapsed: number // ms of play (never a start timestamp: reloads and sleep can't inflate it)
   status: 'playing' | 'won'
+  hintsUsed: number // hints started (a ladder walk from level 1 counts once)
+  mistakes: number // digits placed that disagree with the solution
+  revealed: boolean // the player pressed Solve: no best time, streak or seals
+  autoNotes: boolean // keep basic candidates pencilled in automatically
+  autoNotesUsed: boolean
   past: Snapshot[]
   future: Snapshot[]
 }
@@ -64,6 +69,11 @@ export function newGame(p: BankPuzzle): GameState {
     hintLevel: 0,
     elapsed: 0,
     status: 'playing',
+    hintsUsed: 0,
+    mistakes: 0,
+    revealed: false,
+    autoNotes: false,
+    autoNotesUsed: false,
     past: [],
     future: [],
   }
@@ -132,7 +142,11 @@ function place(g: GameState, i: number, d: number): Result {
   entries[i] = d
   notes[i] = 0
   for (const p of PEERS[i]) notes[p] &= ~(1 << d) // tidy the player's marks
-  return settle({ ...next, entries, notes }, [i], [{ kind: 'press', cell: i }, { kind: 'place', cell: i, digit: d }])
+  const mistakes = g.mistakes + (d === Number(g.solution[i]) ? 0 : 1)
+  return settle({ ...next, entries, notes, mistakes }, [i], [
+    { kind: 'press', cell: i },
+    { kind: 'place', cell: i, digit: d },
+  ])
 }
 
 /** Recompute conflicts and emit conflict / unit / complete events for newly placed cells. */
@@ -226,6 +240,24 @@ export function applyStep(g: GameState, step: Step): Result {
 }
 
 export const setHintLevel = (g: GameState, hintLevel: HintLevel): GameState => ({ ...g, hintLevel })
+
+/** One level deeper on the hint ladder; starting a new ladder counts as one hint used. */
+export function deepenHint(g: GameState): GameState {
+  if (g.status !== 'playing' || g.hintLevel >= 4) return g
+  return { ...g, hintLevel: (g.hintLevel + 1) as HintLevel, hintsUsed: g.hintsUsed + (g.hintLevel === 0 ? 1 : 0) }
+}
+
+/** Share of the puzzle's empty cells the player has filled, 0–1. */
+export function filledFraction(g: Pick<GameState, 'givens' | 'entries'>): number {
+  let open = 0
+  let filled = 0
+  for (let i = 0; i < 81; i++) {
+    if (g.givens[i] !== '.') continue
+    open++
+    if (g.entries[i]) filled++
+  }
+  return open ? filled / open : 1
+}
 
 export const tick = (g: GameState, ms: number): GameState =>
   g.status === 'playing' ? { ...g, elapsed: g.elapsed + ms } : g

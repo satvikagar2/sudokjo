@@ -1,11 +1,13 @@
 // Home: giant vertical wordmark, four level keys as thick paper tiles, resume key, two toggles.
 import { motion } from 'motion/react'
+import { useState } from 'react'
 import { LEVELS } from '../engine/techniques/index.ts'
 import type { Level } from '../engine/types.ts'
 import { countSolved } from '../state/bank.ts'
-import type { BankPuzzle } from '../state/game.ts'
-import { useGame } from '../state/gameStore.ts'
+import { filledFraction, type BankPuzzle, type GameState } from '../state/game.ts'
+import { useGame, type Saved } from '../state/gameStore.ts'
 import { useProgress } from '../state/progressStore.ts'
+import { Confirm } from './Confirm.tsx'
 import './HomeScreen.css'
 import { LEVEL_INFO } from './levels.ts'
 import { SPRING, useSprings } from './motion.ts'
@@ -17,17 +19,27 @@ type Props = {
   error: boolean
   onRetry: () => void
   onPick: (level: Level) => void
-  onResume: () => void
+  onResume: (level: Level) => void
+  onStats: () => void
 }
 
-export function HomeScreen({ bank, error, onRetry, onPick, onResume }: Props) {
+/** In-progress games (active + saved) as "level:fraction:elapsed|…" — a primitive for the selector. */
+const progressKey = (game: GameState | null, saved: Saved): string =>
+  LEVELS.flatMap((l) => {
+    const g = game?.level === l && game.status === 'playing' ? game : saved[l]
+    return g ? [`${l}:${filledFraction(g)}:${g.elapsed}`] : []
+  }).join('|')
+
+export function HomeScreen({ bank, error, onRetry, onPick, onResume, onStats }: Props) {
   // Primitive selectors only: a fresh object per call would re-render forever.
-  const savedLevel = useGame((s) => (s.game?.status === 'playing' ? s.game.level : null))
-  const savedElapsed = useGame((s) => s.game?.elapsed ?? 0)
-  const savedLeft = useGame((s) =>
-    s.game ? s.game.entries.filter((d, i) => d === 0 && s.game!.givens[i] === '.').length : 0,
-  )
-  const saved = savedLevel ? { level: savedLevel, elapsed: savedElapsed, left: savedLeft } : null
+  const key = useGame((s) => progressKey(s.game, s.saved))
+  const inProgress = key
+    ? key.split('|').map((part) => {
+        const [level, fraction, elapsed] = part.split(':')
+        return { level: level as Level, fraction: Number(fraction), elapsed: Number(elapsed) }
+      })
+    : []
+  const [replacing, setReplacing] = useState<Level | null>(null)
   const solved = useProgress((s) => s.solved)
   const settings = useProgress((s) => s.settings)
   const setSetting = useProgress((s) => s.setSetting)
@@ -44,20 +56,25 @@ export function HomeScreen({ bank, error, onRetry, onPick, onResume }: Props) {
           Pick a level.
         </h1>
 
-        {saved && (
-          <motion.button
-            type="button"
-            className="key home-resume"
-            data-primary
-            onClick={onResume}
-            whileTap={{ y: 2 }}
-            transition={t(SPRING.press)}
-          >
-            <span>Resume</span>
-            <span className="key-hint">
-              {LEVEL_INFO[saved.level].name} · {formatTime(saved.elapsed)} · {saved.left} cells to go
-            </span>
-          </motion.button>
+        {inProgress.length > 0 && (
+          <div className="home-saved" role="group" aria-label="Saved games">
+            {inProgress.map((g) => (
+              <motion.button
+                key={g.level}
+                type="button"
+                className="key home-resume"
+                data-primary
+                onClick={() => onResume(g.level)}
+                whileTap={{ y: 2 }}
+                transition={t(SPRING.press)}
+              >
+                <span>Resume {LEVEL_INFO[g.level].name}</span>
+                <span className="key-hint">
+                  {Math.round(g.fraction * 100)}% filled · {formatTime(g.elapsed)}
+                </span>
+              </motion.button>
+            ))}
+          </div>
         )}
 
         <div className="home-levels" role="group" aria-label="New game">
@@ -70,7 +87,9 @@ export function HomeScreen({ bank, error, onRetry, onPick, onResume }: Props) {
                 type="button"
                 className="home-level"
                 disabled={!bank}
-                onClick={() => onPick(level)}
+                onClick={() =>
+                  inProgress.some((g) => g.level === level) ? setReplacing(level) : onPick(level)
+                }
                 whileHover={{ z: 10 }}
                 whileTap={{ z: -3, scale: 0.98 }}
                 transition={t(SPRING.press)}
@@ -119,8 +138,22 @@ export function HomeScreen({ bank, error, onRetry, onPick, onResume }: Props) {
           >
             Timer
           </button>
+          <button type="button" className="key" onClick={onStats}>
+            Stats
+          </button>
         </div>
       </main>
+      <Confirm
+        open={replacing !== null}
+        title={`Start a new ${replacing ? LEVEL_INFO[replacing].name : ''} game?`}
+        body="Your saved game at this level will be replaced. Each level keeps one game in progress."
+        confirmLabel="New game"
+        onCancel={() => setReplacing(null)}
+        onConfirm={() => {
+          if (replacing) onPick(replacing)
+          setReplacing(null)
+        }}
+      />
     </div>
   )
 }

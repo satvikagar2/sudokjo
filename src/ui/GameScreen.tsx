@@ -9,6 +9,7 @@ import { CoachCard } from './CoachCard.tsx'
 import './GameScreen.css'
 import { HintContext, buildHintView } from './hintView.ts'
 import { Pad } from './Pad.tsx'
+import { SavedTick } from './SavedTick.tsx'
 import { Timer } from './Timer.tsx'
 import { ToolKeys } from './ToolKeys.tsx'
 import { useKeyboard } from './useKeyboard.ts'
@@ -49,6 +50,7 @@ export function GameScreen({ onHome, onNext }: { onHome?: () => void; onNext?: (
           <span className="game-mark">Sudokjo</span>
         )}
         <span className="game-meta">
+          <SavedTick />
           <span>{level}</span>
           {showTimer && <Timer />}
         </span>

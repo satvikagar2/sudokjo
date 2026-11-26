@@ -9,9 +9,10 @@ import { useGame } from './state/gameStore.ts'
 import { useProgress } from './state/progressStore.ts'
 import { GameScreen } from './ui/GameScreen.tsx'
 import { HomeScreen } from './ui/HomeScreen.tsx'
+import { StatsScreen } from './ui/StatsScreen.tsx'
 
 export function App() {
-  const [screen, setScreen] = useState<'home' | 'game'>('home')
+  const [screen, setScreen] = useState<'home' | 'game' | 'stats'>('home')
   const [bank, setBank] = useState<BankPuzzle[] | null>(null)
   const [error, setError] = useState(false)
   const hasGame = useGame((s) => s.game !== null)
@@ -40,13 +41,20 @@ export function App() {
             onHome={() => setScreen('home')}
             onNext={bank ? () => pick(useGame.getState().game?.level ?? 'easy') : undefined}
           />
+        ) : screen === 'stats' ? (
+          <StatsScreen onHome={() => setScreen('home')} />
         ) : (
           <HomeScreen
             bank={bank}
             error={error}
             onRetry={fetchBank}
             onPick={pick}
-            onResume={() => setScreen('game')}
+            onResume={(level) => {
+              useGame.getState().resume(level)
+              setScreen('game')
+              window.scrollTo(0, 0)
+            }}
+            onStats={() => setScreen('stats')}
           />
         )}
       </div>

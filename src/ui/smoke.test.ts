@@ -8,6 +8,7 @@ import { START, START_SOLUTION } from '../engine/fixtures.ts'
 import type { BankPuzzle } from '../state/game.ts'
 import { useGame } from '../state/gameStore.ts'
 import { GameScreen } from './GameScreen.tsx'
+import { StatsScreen } from './StatsScreen.tsx'
 import { HomeScreen } from './HomeScreen.tsx'
 
 // Server rendering reads a store's *initial* state object; copy the live state onto it (test only).
@@ -48,10 +49,18 @@ describe('render smoke', () => {
         onRetry: () => {},
         onPick: () => {},
         onResume: () => {},
+        onStats: () => {},
       }),
     )
     for (const name of ['Easy', 'Medium', 'Hard', 'Expert']) expect(html).toContain(`New ${name} game`)
     expect(html).toContain('Resume')
     expect(html).toContain('0 / 40 solved')
+  })
+
+  it('stats screen renders levels, streak and the technique seals', () => {
+    const html = render(createElement(StatsScreen, { onHome: () => {} }))
+    expect(html).toContain('day streak')
+    expect(html).toContain('XY-wing')
+    expect(html).toContain('Export')
   })
 })
