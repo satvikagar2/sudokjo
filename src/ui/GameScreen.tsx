@@ -9,13 +9,17 @@ import { CoachCard } from './CoachCard.tsx'
 import './GameScreen.css'
 import { HintContext, buildHintView } from './hintView.ts'
 import { Pad } from './Pad.tsx'
+import { PauseCover } from './PauseCover.tsx'
 import { SavedTick } from './SavedTick.tsx'
 import { Timer } from './Timer.tsx'
 import { ToolKeys } from './ToolKeys.tsx'
+import { useGameClock } from './useGameClock.ts'
 import { useKeyboard } from './useKeyboard.ts'
 
 export function GameScreen({ onHome, onNext }: { onHome?: () => void; onNext?: () => void }) {
   useKeyboard()
+  useGameClock()
+  const paused = useGame((s) => s.paused)
   const entries = useGame((s) => s.game?.entries)
   const coachElims = useGame((s) => s.game?.coachElims)
   const givens = useGame((s) => s.game?.givens)
@@ -53,13 +57,26 @@ export function GameScreen({ onHome, onNext }: { onHome?: () => void; onNext?: (
           <SavedTick />
           <span>{level}</span>
           {showTimer && <Timer />}
+          {!won && (
+            <button
+              type="button"
+              className="key game-pause"
+              aria-pressed={paused}
+              onClick={() => useGame.getState().setPaused(!paused)}
+            >
+              {paused ? 'Resume' : 'Pause'} <span className="key-hint">P</span>
+            </button>
+          )}
         </span>
       </header>
       <main className="game-main">
         <section className="game-board" aria-label="Board">
-          <HintContext.Provider value={view}>
-            <Board />
-          </HintContext.Provider>
+          <div className="game-board-wrap">
+            <HintContext.Provider value={view}>
+              <Board />
+            </HintContext.Provider>
+            <PauseCover />
+          </div>
           <Pad />
         </section>
         <section className="game-side">

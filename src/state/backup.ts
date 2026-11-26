@@ -1,5 +1,6 @@
 // Export / import everything local as one JSON file: stats, solved times, settings, saved games.
-import { useGame, validGame, stash, type Saved } from './gameStore.ts'
+import { useGame } from './gameStore.ts'
+import { stash, validGame, type Saved } from './saves.ts'
 import { useProgress, type Settings, type Solved } from './progressStore.ts'
 import { migrateStats } from './stats.ts'
 import { useStats } from './statsStore.ts'

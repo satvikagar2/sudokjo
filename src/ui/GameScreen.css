@@ -76,3 +76,44 @@
   min-width: 6ch;
   color: var(--jade);
 }
+.game-meta {
+  align-items: center;
+}
+.game-pause {
+  min-height: 36px;
+  grid-auto-flow: column;
+  gap: var(--space-2);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.game-board-wrap {
+  position: relative;
+  width: 100%;
+  display: grid;
+  justify-items: center;
+}
+.pause-cover {
+  position: absolute;
+  inset: -2%;
+  z-index: 5;
+  display: grid;
+  place-content: center;
+  gap: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-tray);
+  background: color-mix(in srgb, var(--lacquer) 62%, transparent);
+  backdrop-filter: blur(18px) saturate(0.6);
+  -webkit-backdrop-filter: blur(18px) saturate(0.6);
+  color: var(--text);
+  cursor: pointer;
+}
+.pause-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+}
+.pause-hint {
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}

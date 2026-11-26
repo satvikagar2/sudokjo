@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { START, START_SOLUTION } from '../engine/fixtures.ts'
 import { input, newGame, select } from './game.ts'
-import { persistedGame, validGame } from './gameStore.ts'
+import { persistedGame, validGame } from './saves.ts'
 import { useProgress } from './progressStore.ts'
 import { safeStorage } from './safeStorage.ts'
 

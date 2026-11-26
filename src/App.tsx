@@ -38,7 +38,10 @@ export function App() {
       <div className="app">
         {screen === 'game' && hasGame ? (
           <GameScreen
-            onHome={() => setScreen('home')}
+            onHome={() => {
+              useGame.getState().setPaused(true)
+              setScreen('home')
+            }}
             onNext={bank ? () => pick(useGame.getState().game?.level ?? 'easy') : undefined}
           />
         ) : screen === 'stats' ? (
@@ -51,6 +54,7 @@ export function App() {
             onPick={pick}
             onResume={(level) => {
               useGame.getState().resume(level)
+              useGame.getState().setPaused(false)
               setScreen('game')
               window.scrollTo(0, 0)
             }}
