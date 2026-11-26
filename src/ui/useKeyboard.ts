@@ -1,6 +1,6 @@
 // Global keys while a game is on screen.
 // Arrows move (wrap) · 1–9 enter · Shift+digit or N-mode = pencil mark · Backspace/Delete/0 erase ·
-// Ctrl/Cmd+Z undo · Ctrl/Cmd+Y or Ctrl/Cmd+Shift+Z redo · N toggles notes · H hint · P pause ·
+// Ctrl/Cmd+Z undo · Ctrl/Cmd+Y or Ctrl/Cmd+Shift+Z redo · N toggles notes · A auto notes · H hint · P pause ·
 // Esc deselects.
 import { useEffect } from 'react'
 import { useGame } from '../state/gameStore.ts'
@@ -53,6 +53,9 @@ export function handleKey(e: KeyboardEvent): boolean {
       return true
     case 'p':
       s.setPaused(!s.paused)
+      return true
+    case 'a':
+      s.setAutoNotes(!s.game.autoNotes)
       return true
     case 'escape':
       s.select(-1)

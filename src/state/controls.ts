@@ -25,6 +25,7 @@ export function reset(g: GameState): GameState {
     entries: zeros,
     notes: zeros,
     coachElims: zeros,
+    autoMask: zeros,
     conflicts: [],
     selected: -1,
     hintLevel: 0,
@@ -36,7 +37,9 @@ export function reset(g: GameState): GameState {
     past: [],
     future: [],
   }
-  return g.autoNotes ? { ...base, notes: basicNotes(base) } : base
+  if (!g.autoNotes) return base
+  const basic = basicNotes(base)
+  return { ...base, notes: basic, autoMask: basic }
 }
 
 /**
@@ -57,6 +60,7 @@ export function reveal(g: GameState): Result {
       ...g,
       entries,
       notes: Array<number>(81).fill(0),
+      autoMask: Array<number>(81).fill(0),
       conflicts: [],
       hintLevel: 0,
       status: 'won',
@@ -72,9 +76,24 @@ export function reveal(g: GameState): Result {
  */
 export function setAutoNotes(g: GameState, on: boolean): GameState {
   if (on === g.autoNotes) return g
-  if (!on) return { ...g, autoNotes: false }
   const next = withHistory(g)
-  return { ...next, autoNotes: true, autoNotesUsed: true, notes: basicNotes(g) }
+  if (!on) {
+    // off: the marks auto notes added go; the ones the player typed stay
+    return {
+      ...next,
+      autoNotes: false,
+      notes: g.notes.map((n, i) => n & ~g.autoMask[i]),
+      autoMask: Array<number>(81).fill(0),
+    }
+  }
+  const basic = basicNotes(g)
+  return {
+    ...next,
+    autoNotes: true,
+    autoNotesUsed: true,
+    notes: g.notes.map((n, i) => n | basic[i]),
+    autoMask: basic.map((b, i) => b & ~g.notes[i]),
+  }
 }
 
 /** Share of the puzzle's empty cells the player has filled, 0–1. */

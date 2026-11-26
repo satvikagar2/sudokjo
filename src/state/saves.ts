@@ -36,6 +36,10 @@ export function validGame(x: unknown): GameState | null {
     mistakes: g.mistakes ?? 0,
     revealed: g.revealed ?? false,
     autoNotes: g.autoNotes ?? false,
+    autoMask:
+      Array.isArray(g.autoMask) && g.autoMask.length === 81
+        ? g.autoMask.map((a, i) => a & g.notes[i])
+        : Array<number>(81).fill(0),
     autoNotesUsed: g.autoNotesUsed ?? false,
   }
 }

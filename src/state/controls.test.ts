@@ -72,14 +72,46 @@ describe('auto notes', () => {
     expect(has(back.notes[i], d)).toBe(true)
   })
 
-  it('manual edits still work on top; turning it off keeps notes', () => {
+  it('manual edits still work on top of auto notes', () => {
     const i = empties[0]
     const auto = setAutoNotes(fresh(), true)
     const d = [1, 2, 3, 4, 5, 6, 7, 8, 9].find((x) => has(auto.notes[i], x))!
     const edited = input(select(auto, i), d, true).game
     expect(has(edited.notes[i], d)).toBe(false)
-    const off = setAutoNotes(edited, false)
-    expect(off.notes).toEqual(edited.notes)
-    expect(off.autoNotes).toBe(false)
+  })
+
+  it('on → off → on: off removes only the auto marks, keeps mine; on refills', () => {
+    const [a, b] = empties
+    // my own marks first: a "9-ish" mark that isn't a basic candidate, and one that is
+    const notBasic = [1, 2, 3, 4, 5, 6, 7, 8, 9].find((x) => !has(basicNotes(fresh())[a], x))!
+    const basicB = [1, 2, 3, 4, 5, 6, 7, 8, 9].find((x) => has(basicNotes(fresh())[b], x))!
+    let g = input(select(fresh(), a), notBasic, true).game
+    g = input(select(g, b), basicB, true).game
+    const mine = [...g.notes]
+
+    const on = setAutoNotes(g, true)
+    expect(has(on.notes[a], notBasic)).toBe(true) // kept
+    for (const i of empties) expect(on.notes[i] & basicNotes(on)[i]).toBe(basicNotes(on)[i])
+    expect(has(on.autoMask[b], basicB)).toBe(false) // it was mine before auto came along
+
+    const off = setAutoNotes(on, false)
+    expect(off.notes).toEqual(mine)
+    expect(off.autoMask.every((m) => m === 0)).toBe(true)
+
+    const again = setAutoNotes(off, true)
+    expect(again.notes).toEqual(on.notes)
+  })
+
+  it('a mark I edit while auto is on survives turning it off; erase-refill marks are auto', () => {
+    const i = empties[0]
+    const d = sol(i)
+    const on = setAutoNotes(fresh(), true)
+    const twice = input(input(select(on, empties[1]), sol(empties[1]), true).game, sol(empties[1]), true).game
+    expect(has(twice.notes[empties[1]], sol(empties[1]))).toBe(true) // toggled off then on: now mine
+    const placed = input(select(twice, i), d).game
+    const back = erase(placed).game
+    const off = setAutoNotes(back, false)
+    expect(has(off.notes[empties[1]], sol(empties[1]))).toBe(true)
+    expect(off.notes[i]).toBe(0) // refilled by auto notes, so removed with them
   })
 })

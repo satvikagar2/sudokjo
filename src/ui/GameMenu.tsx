@@ -1,4 +1,4 @@
-// "⋯" on the top bar: Auto notes, label settings, Reset and Solve (both confirmed first).
+// "⋯" on the top bar: label settings, Reset and Solve (both confirmed first).
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { useGame } from '../state/gameStore.ts'
@@ -12,7 +12,6 @@ type Ask = 'reset' | 'solve' | null
 export function GameMenu() {
   const [open, setOpen] = useState(false)
   const [ask, setAsk] = useState<Ask>(null)
-  const autoNotes = useGame((s) => s.game?.autoNotes ?? false)
   const playing = useGame((s) => s.game?.status === 'playing')
   const settings = useProgress((s) => s.settings)
   const setSetting = useProgress((s) => s.setSetting)
@@ -60,19 +59,6 @@ export function GameMenu() {
             exit={{ opacity: 0, y: -4, transition: t(SPRING.noteOut) }}
             transition={t(SPRING.fade)}
           >
-            <button
-              type="button"
-              role="menuitemcheckbox"
-              aria-checked={autoNotes}
-              className="menu-item"
-              disabled={!playing}
-              onClick={() => s().setAutoNotes(!autoNotes)}
-            >
-              <span>Auto notes</span>
-              <span className="menu-check" aria-hidden>
-                {autoNotes ? 'On' : 'Off'}
-              </span>
-            </button>
             {(['showLabels', 'shortNotation'] as const).map((k) => (
               <button
                 key={k}

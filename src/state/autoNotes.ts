@@ -14,10 +14,18 @@ export function basicNotes(g: Board): number[] {
 
 /**
  * After erasing digit `d` from cell `i` (board `g` already without it): the cell gets its basic
- * candidates back, and empty peers regain `d` where it fits again. Mutates `notes`.
+ * candidates back, and empty peers regain `d` where it fits again. Marks added here are recorded in
+ * `auto`. Mutates `notes` and `auto`.
  */
-export function refillAfterErase(g: Board, notes: number[], i: number, d: number): void {
+export function refillAfterErase(g: Board, notes: number[], auto: number[], i: number, d: number): void {
   const cands = candidatesFromGrid(gridOf(g))
+  auto[i] = cands[i] & ~notes[i]
   notes[i] = cands[i]
-  for (const p of PEERS[i]) if (cands[p] & (1 << d)) notes[p] |= 1 << d
+  for (const p of PEERS[i]) {
+    const bit = 1 << d
+    if (cands[p] & bit && !(notes[p] & bit)) {
+      notes[p] |= bit
+      auto[p] |= bit
+    }
+  }
 }

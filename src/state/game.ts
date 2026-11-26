@@ -14,7 +14,7 @@ export type BankPuzzle = {
   hardest: string
 }
 
-export type Snapshot = { entries: number[]; notes: number[]; coachElims: number[] }
+export type Snapshot = { entries: number[]; notes: number[]; coachElims: number[]; autoMask: number[] }
 
 export type HintLevel = 0 | 1 | 2 | 3 | 4
 
@@ -26,6 +26,7 @@ export type GameState = {
   entries: number[] // user digits, 0 = none (givens live in `givens`)
   notes: number[] // user pencil marks, bitmask per cell
   coachElims: number[] // candidates the coach has eliminated (engine side), bitmask per cell
+  autoMask: number[] // the pencil marks auto notes added (always a subset of notes); the rest are the player's
   conflicts: number[] // cells whose digit repeats in a unit (derived, kept for cheap reads)
   selected: number // -1 = none
   noteMode: boolean
@@ -64,6 +65,7 @@ export function newGame(p: BankPuzzle): GameState {
     entries: zeros(),
     notes: zeros(),
     coachElims: zeros(),
+    autoMask: zeros(),
     conflicts: [],
     selected: -1,
     noteMode: false,
@@ -95,6 +97,7 @@ const snap = (g: GameState): Snapshot => ({
   entries: g.entries,
   notes: g.notes,
   coachElims: g.coachElims,
+  autoMask: g.autoMask,
 })
 
 /** Record the current state before a change; clears redo. */
@@ -131,8 +134,10 @@ function toggleNote(g: GameState, i: number, d: number): Result {
   if (g.entries[i] !== 0) return unchanged(g)
   const next = withHistory(g)
   const notes = [...g.notes]
+  const autoMask = [...g.autoMask]
   notes[i] ^= 1 << d
-  return { game: { ...next, notes }, events: [{ kind: 'press', cell: i }] }
+  autoMask[i] &= ~(1 << d) // a mark the player touches is theirs now
+  return { game: { ...next, notes, autoMask }, events: [{ kind: 'press', cell: i }] }
 }
 
 function place(g: GameState, i: number, d: number): Result {
@@ -144,11 +149,15 @@ function place(g: GameState, i: number, d: number): Result {
   notes[i] = 0
   for (const p of PEERS[i]) notes[p] &= ~(1 << d) // tidy the player's marks
   const mistakes = g.mistakes + (d === Number(g.solution[i]) ? 0 : 1)
-  return settle({ ...next, entries, notes, mistakes }, [i], [
+  return settle({ ...next, entries, notes, mistakes, autoMask: trimAuto(g.autoMask, notes) }, [i], [
     { kind: 'press', cell: i },
     { kind: 'place', cell: i, digit: d },
   ])
 }
+
+/** Auto marks that are still pencilled in (keeps autoMask ⊆ notes after any change). */
+export const trimAuto = (auto: readonly number[], notes: readonly number[]): number[] =>
+  auto.map((a, i) => a & notes[i])
 
 /** Recompute conflicts and emit conflict / unit / complete events for newly placed cells. */
 export function settle(g: GameState, placed: number[], events: GameEvent[]): Result {
@@ -183,13 +192,14 @@ export function erase(g: GameState): Result {
   const next = withHistory(g)
   const entries = [...g.entries]
   const notes = [...g.notes]
+  const autoMask = [...g.autoMask]
   const was = entries[i]
   if (was !== 0) entries[i] = 0
-  else notes[i] = 0
-  if (was !== 0 && g.autoNotes) refillAfterErase({ ...next, entries }, notes, i, was)
+  else notes[i] = autoMask[i] = 0
+  if (was !== 0 && g.autoNotes) refillAfterErase({ ...next, entries }, notes, autoMask, i, was)
   const conflictsNow = conflicts(boardOf({ ...next, entries }))
   return {
-    game: { ...next, entries, notes, conflicts: conflictsNow },
+    game: { ...next, entries, notes, autoMask, conflicts: conflictsNow },
     events: [{ kind: 'press', cell: i }, { kind: 'erase', cell: i }],
   }
 }
@@ -236,7 +246,7 @@ export function applyStep(g: GameState, step: Step): Result {
     coachElims[cell] |= 1 << digit
     notes[cell] &= ~(1 << digit)
   }
-  const g2 = { ...next, entries, notes, coachElims }
+  const g2 = { ...next, entries, notes, coachElims, autoMask: trimAuto(g.autoMask, notes) }
   return step.placements.length > 0
     ? settle(g2, step.placements.map((p) => p.cell), events)
     : { game: g2, events }
