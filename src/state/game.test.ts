@@ -103,6 +103,12 @@ describe('game: undo / redo', () => {
     expect(r1.entries[0]).toBe(4)
     expect(redo(r1).notes[1]).toBe(1 << 6)
   })
+  it('undo and redo select the cell that changed', () => {
+    let g = input(at(fresh(), 'r1c1'), 4).game
+    g = at(g, 'r5c5')
+    expect(undo(g).selected).toBe(parseCell('r1c1'))
+    expect(redo(at(undo(g), 'r9c9')).selected).toBe(parseCell('r1c1'))
+  })
   it('a new change clears redo; history is capped', () => {
     let g = at(fresh(), 'r1c1')
     g = undo(input(g, 4).game)

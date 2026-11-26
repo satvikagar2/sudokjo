@@ -175,9 +175,15 @@ export function erase(g: GameState): Result {
   }
 }
 
+/** Restore a snapshot and move the selection to the first cell that changed. */
 function restore(g: GameState, s: Snapshot): GameState {
   const next = { ...g, ...s, hintLevel: 0 as HintLevel }
-  return { ...next, conflicts: conflicts(boardOf(next)) }
+  const changed = s.entries.findIndex((d, i) => d !== g.entries[i] || s.notes[i] !== g.notes[i])
+  return {
+    ...next,
+    selected: changed >= 0 ? changed : g.selected,
+    conflicts: conflicts(boardOf(next)),
+  }
 }
 
 export function undo(g: GameState): GameState {
