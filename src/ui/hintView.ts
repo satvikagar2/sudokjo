@@ -1,7 +1,13 @@
 // What the board shows for a hint at level ≥ 3: roles to lift, candidates to strike, and the
 // engine's candidates for role cells (so an XY-wing's pivot shows {5,6} even without pencil marks).
-import { createContext, useContext } from 'react'
+// A small derived store (not React context): each tile selects its own primitives, so a hint level
+// change re-renders only the tiles whose marks change, not all 81 (profiled: 45 ms → a few).
+import { create } from 'zustand'
+import { nextStep } from '../engine/nextStep.ts'
 import type { EngineState, Role, Step } from '../engine/types.ts'
+import { engineStateOf } from '../state/coach.ts'
+import type { GameState } from '../state/game.ts'
+import { useGame } from '../state/gameStore.ts'
 
 export type HintView = {
   roles: Map<number, Role>
@@ -19,9 +25,30 @@ export function buildHintView(step: Step, state: EngineState): HintView {
   return { roles, struck, ghost }
 }
 
-export const HintContext = createContext<HintView | null>(null)
+export function viewOf(g: GameState | null): HintView | null {
+  if (!g || g.hintLevel < 3 || g.status !== 'playing') return null
+  const st = engineStateOf(g)
+  return buildHintView(nextStep(st), st)
+}
+
+export const useHintView = create<{ view: HintView | null }>(() => ({ view: viewOf(useGame.getState().game) }))
+
+useGame.subscribe((s, b) => {
+  const g = s.game
+  const p = b.game
+  if (
+    g?.hintLevel !== p?.hintLevel ||
+    g?.entries !== p?.entries ||
+    g?.coachElims !== p?.coachElims ||
+    g?.status !== p?.status ||
+    g?.id !== p?.id
+  )
+    useHintView.setState({ view: viewOf(g) })
+})
 
 export function useHintCell(i: number): { role: Role | null; struck: number; ghost: number } {
-  const v = useContext(HintContext)
-  return { role: v?.roles.get(i) ?? null, struck: v?.struck.get(i) ?? 0, ghost: v?.ghost.get(i) ?? 0 }
+  const role = useHintView((s) => s.view?.roles.get(i) ?? null)
+  const struck = useHintView((s) => s.view?.struck.get(i) ?? 0)
+  const ghost = useHintView((s) => s.view?.ghost.get(i) ?? 0)
+  return { role, struck, ghost }
 }

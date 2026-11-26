@@ -13,7 +13,6 @@ import { CoachPanel } from './CoachPanel.tsx'
 import { FinishKey } from './FinishKey.tsx'
 import { GameMenu } from './GameMenu.tsx'
 import './GameScreen.css'
-import { HintContext, buildHintView } from './hintView.ts'
 import { Pad } from './Pad.tsx'
 import { PauseCover } from './PauseCover.tsx'
 import { SavedTick } from './SavedTick.tsx'
@@ -42,17 +41,11 @@ export function GameScreen({ onHome, onNext }: { onHome?: () => void; onNext?: (
   const coachOpen = useUi((s) => s.coachOpen)
 
   // One engine pass per board change (not per selection or tick).
-  const { step, state } = useMemo(() => {
-    if (!entries || !coachElims || !givens || !solution) return { step: null, state: null }
-    const st = engineStateOf({ entries, coachElims, givens, solution })
+  const step = useMemo(() => {
+    if (!entries || !coachElims || !givens || !solution) return null
     // won: skip the ladder (it still walks every finder on a full board: ~11 ms on the winning frame)
-    return { step: won ? NO_STEP : nextStep(st), state: st }
+    return won ? NO_STEP : nextStep(engineStateOf({ entries, coachElims, givens, solution }))
   }, [entries, coachElims, givens, solution, won])
-
-  const view = useMemo(
-    () => (step && state && hintLevel >= 3 && !won ? buildHintView(step, state) : null),
-    [step, state, hintLevel, won],
-  )
 
   // Boxes the coach's visible hint text mentions: their numbers show on the board.
   const boxes = useMemo(
@@ -87,9 +80,7 @@ export function GameScreen({ onHome, onNext }: { onHome?: () => void; onNext?: (
       <main className="game-main">
         <section className="game-board" aria-label="Board">
           <div className="game-board-wrap">
-            <HintContext.Provider value={view}>
-              <Board boxes={boxes} />
-            </HintContext.Provider>
+            <Board boxes={boxes} />
             <PauseCover />
             <SolvedCard onNext={onNext} />
           </div>

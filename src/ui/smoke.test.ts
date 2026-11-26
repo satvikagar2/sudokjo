@@ -9,12 +9,14 @@ import type { BankPuzzle } from '../state/game.ts'
 import { useGame } from '../state/gameStore.ts'
 import { GameScreen } from './GameScreen.tsx'
 import { StatsScreen } from './StatsScreen.tsx'
+import { useHintView } from './hintView.ts'
 import { HomeScreen } from './HomeScreen.tsx'
 import { LearnScreen } from './LearnScreen.tsx'
 
 // Server rendering reads a store's *initial* state object; copy the live state onto it (test only).
 const render = (el: Parameters<typeof renderToString>[0]) => {
   Object.assign(useGame.getInitialState(), useGame.getState())
+  Object.assign(useHintView.getInitialState(), useHintView.getState())
   return renderToString(el)
 }
 
