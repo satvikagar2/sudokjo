@@ -1,7 +1,7 @@
 // The board: a lacquer tray resting at a gentle tilt, 81 thick paper tiles. DOM, not WebGL.
 // Row/column numbers sit in the tray margin; box numbers appear on demand (BoardLabels.tsx).
 import { motion } from 'motion/react'
-import { memo, useRef } from 'react'
+import { memo, useRef, type CSSProperties } from 'react'
 import { useProgress } from '../state/progressStore.ts'
 import { useUi } from '../state/uiStore.ts'
 import './Board.css'
@@ -72,7 +72,14 @@ const GridCells = memo(function GridCells() {
         <div
           key={c}
           className="grid-cell"
-          style={{ gridRow: track(r), gridColumn: track(c) }}
+          style={
+            {
+              gridRow: track(r),
+              gridColumn: track(c),
+              // each tile shows a different patch of the newsprint grain
+              '--grain-at': `${(c * 61 + r * 17) % 192}px ${(r * 47 + c * 29) % 192}px`,
+            } as CSSProperties
+          }
         >
           <Tile i={r * 9 + c} />
         </div>

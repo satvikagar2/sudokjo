@@ -10,22 +10,29 @@ physical keys. Calm, tactile, expensive. Not a dashboard, not a chat app.
 
 ## Palette (tokens in `src/styles/tokens.css`)
 - `--lacquer` #12100E background · `--lacquer-2` #1C1916 raised surfaces · `--lacquer-edge` #2B2622
-- `--paper` #EFE6D6 tiles · `--paper-shade` #D9CDB8 · `--paper-edge` #B9AA90 tile thickness · `--ink` #221D18
+- Board = a printed newspaper puzzle on the black table (updated 2026-11-26):
+  `--paper` #EDE6D6 newsprint tiles · `--paper-shade` #E6DEC9 empty tiles · `--paper-edge` #B9AA90 ·
+  `--newsprint-tray` #D6CAB2 tray margin · `--print-line` #1B1714 grid lines (tile gaps) + tray border ·
+  `--ink` #1B1714 printed black
+- Texture: `--paper-grain` = feTurbulence grain + faint halftone dots, rasterised ONCE to a PNG at startup
+  (`src/ui/paperTexture.ts`) and used as a background image with per-cell offsets. Never a live filter.
 - `--vermilion` #D9432A coach seal, selection, mistakes (sparingly)
 - `--jade` #6E9E86 confirmed/solved/source · `--gold` #C49A45 technique highlights (pivot/pincers)
-- `--ink-blue` #2F4B6E user-entered digits (distinct from printed givens)
+- `--ink-blue` #2A4670 user-entered digits (distinct from printed givens)
 - Light theme (Phase 6): `[data-theme='morning']` in tokens.css (pale cypress tray, white tiles, same accents).
 - Never hard-code colours, fonts, radii or durations in components: tokens only (`color-mix` on tokens is fine).
 
 ## Type
-- Givens: **Instrument Serif**, upright, as if printed. User digits: Instrument Serif *italic* in `--ink-blue`.
+- Board digits: **Newsreader** (`--font-print`). Givens bold 700 in `--ink`, as printed; user digits
+  *italic* 500 in `--ink-blue`. Instrument Serif stays for headings, pad keys and the coach.
   Candidates: **JetBrains Mono** 500, tiny, `--ink` at 55%.
 - UI text: **Schibsted Grotesk**. Coach voice: Instrument Serif for the first line of a hint, Grotesk for the rest.
 
 ## Board (Depth)
-- Tray: 18px padding (8px on phones), lacquer with a cut edge (stacked shadows) and a soft cast shadow below.
-- Tiles have thickness: stacked `box-shadow` edges in `--paper-edge`. Givens/entries sit up (translateZ 2px),
-  empty tiles sit flush and slightly recessed. 2px gaps, 6px between boxes, no drawn lines.
+- Tray: darker newsprint margin with a thin printed border (1.5px `--print-line`), soft cast shadow below.
+- Grid lines are the gaps: the grid background is `--print-line`, 2px between cells, 6px between boxes.
+- Tiles have a hint of thickness (hard 1–3px `--paper-edge` edges, no blur). Inside the board nothing uses
+  preserve-3d (perf): moving tiles project depth via `perspective` on their parent + z-index while lifted.
 - **Tilt:** resting `rotateX` 9° under `perspective: 1600px`, origin centred (no rotateZ). On select/type the
   board eases to 3° (~300 ms spring) and settles back after 4 s idle. Puzzle complete → flattens to 0°.
   **Rule:** top-row digits render at ≥ 92% of bottom-row size (`src/ui/tilt.ts` + test). Off on phones

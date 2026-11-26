@@ -3,11 +3,14 @@
   --lacquer: #12100e;
   --lacquer-2: #1c1916;
   --lacquer-edge: #2b2622;
-  --paper: #efe6d6;
-  --paper-shade: #d9cdb8;
+  /* newsprint: the board reads as a printed puzzle on a black table */
+  --paper: #ede6d6; /* tiles: warm off-white newsprint */
+  --paper-shade: #e6dec9; /* empty tiles, a touch darker */
   --paper-edge: #b9aa90; /* tile thickness / cut edge */
-  --ink: #221d18;
-  --ink-blue: #2f4b6e;
+  --newsprint-tray: #d6cab2; /* tray margin: slightly darker newsprint */
+  --print-line: #1b1714; /* printed grid lines + tray border */
+  --ink: #1b1714; /* printed ink black */
+  --ink-blue: #2a4670;
   --vermilion: #d9432a;
   --jade: #6e9e86;
   --gold: #c49a45;
@@ -18,6 +21,7 @@
   --font-display: 'Instrument Serif', Georgia, serif;
   --font-ui: 'Schibsted Grotesk', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-print: 'Newsreader', Georgia, serif; /* board digits: givens bold, entries italic */
 
   --fs-2xs: 11px; --fs-xs: 12px; --fs-sm: 13px; --fs-md: 15px;
   --fs-lg: 21px; --fs-xl: 32px; --fs-2xl: 44px; --fs-3xl: 88px;

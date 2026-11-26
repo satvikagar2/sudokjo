@@ -31,13 +31,14 @@
   --box-extra: calc(var(--gap-box) - 2 * var(--gap-cell));
   position: relative;
   padding: var(--pad);
-  background: var(--lacquer-2);
-  border-radius: var(--radius-tray);
+  /* the printed page: darker newsprint margin with a thin printed border, on a black table */
+  background: var(--paper-grain, none) 0 0 / 192px, var(--newsprint-tray);
+  border-radius: var(--radius-tile);
   box-shadow:
-    inset 0 1px 0 var(--lacquer-edge),
-    0 2px 0 var(--lacquer-edge),
-    0 14px 0 -1px var(--lacquer),
-    var(--shadow-tray-inset);
+    inset 0 0 0 1.5px var(--print-line),
+    inset 0 0 0 4px var(--newsprint-tray),
+    0 2px 0 color-mix(in srgb, var(--newsprint-tray) 60%, var(--void)),
+    0 10px 0 -1px color-mix(in srgb, var(--newsprint-tray) 25%, var(--void));
 }
 .grid {
   display: grid;
@@ -45,6 +46,9 @@
   grid-template-rows: var(--tracks);
   gap: var(--gap-cell);
   aspect-ratio: 1;
+  /* printed grid lines: the gaps between tiles show ink (thin between cells, thick between boxes) */
+  background: var(--print-line);
+  outline: 1.5px solid var(--print-line);
 }
 .grid-row {
   display: contents;
@@ -103,15 +107,15 @@
   transform-style: flat; /* one flattened layer: overlays, digit and notes can't depth-fight */
   display: grid;
   place-items: center;
-  border-radius: var(--radius-tile);
-  background: var(--paper);
+  border-radius: 1px;
+  background: var(--paper-grain, none) var(--grain-at, 0 0) / 192px, var(--paper);
   color: var(--ink);
   box-shadow:
     0 1px 0 var(--paper-edge),
     0 3px 0 color-mix(in srgb, var(--paper-edge) 70%, var(--void)); /* hard edges only: no blur to raster */
 }
 .tile[data-kind='empty'] .tile-body {
-  background: var(--paper-shade);
+  background: var(--paper-grain, none) var(--grain-at, 0 0) / 192px, var(--paper-shade);
   box-shadow: var(--shadow-empty);
 }
 /* dim / hatch / gold: data attributes painted onto tiles by useGridPainter.ts, drawn as pseudo-
@@ -201,13 +205,16 @@
 
 /* ---- digits ---- */
 .tile-digit {
-  font-family: var(--font-display);
-  font-size: calc(var(--board-px) * 0.066);
+  font-family: var(--font-print);
+  font-weight: 700; /* givens: bold printed serif */
+  font-size: calc(var(--board-px) * 0.062);
   line-height: 1;
-  translate: 0 0.04em;
+  color: var(--ink);
+  translate: 0 0.02em;
 }
 .tile[data-kind='entry'] .tile-digit {
-  font-style: italic;
+  font-weight: 500;
+  font-style: italic; /* the player's digits: ink-blue italic, as if pencilled in pen */
   color: var(--ink-blue);
 }
 .tile[data-conflict] .tile-digit {
@@ -288,7 +295,7 @@
   font-family: var(--font-mono);
   font-size: 10px;
   line-height: 1;
-  color: color-mix(in srgb, var(--text-dim) 60%, transparent);
+  color: color-mix(in srgb, var(--ink) 45%, transparent); /* printed on the newsprint margin */
   pointer-events: none;
   user-select: none;
 }
@@ -314,7 +321,8 @@
   transition: color var(--dur-fast) var(--ease-out);
 }
 .labels span[data-on] {
-  color: var(--text);
+  color: var(--ink);
+  font-weight: 700;
 }
 
 /* ---- box numbers: a faint watermark over each box, on demand ---- */
