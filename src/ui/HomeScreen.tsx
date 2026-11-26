@@ -23,6 +23,7 @@ type Props = {
   onPick: (level: Level) => void
   onResume: (level: Level) => void
   onStats: () => void
+  onLearn?: () => void
 }
 
 /** In-progress games (active + saved) as "level:fraction:elapsed|…" — a primitive for the selector. */
@@ -32,7 +33,7 @@ const progressKey = (game: GameState | null, saved: Saved): string =>
     return g ? [`${l}:${filledFraction(g)}:${g.elapsed}`] : []
   }).join('|')
 
-export function HomeScreen({ bank, error, onRetry, onPick, onResume, onStats }: Props) {
+export function HomeScreen({ bank, error, onRetry, onPick, onResume, onStats, onLearn }: Props) {
   // Primitive selectors only: a fresh object per call would re-render forever.
   const key = useGame((s) => progressKey(s.game, s.saved))
   const inProgress = key
@@ -159,6 +160,11 @@ export function HomeScreen({ bank, error, onRetry, onPick, onResume, onStats }: 
           <button type="button" className="key" onClick={onStats}>
             Stats
           </button>
+          {onLearn && (
+            <button type="button" className="key" onClick={onLearn}>
+              Learn
+            </button>
+          )}
         </div>
       </main>
       <Confirm

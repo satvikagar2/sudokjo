@@ -1,4 +1,4 @@
-// App shell: home ↔ game. The bank loads in the background; a saved game can be resumed.
+// App shell: home ↔ game · stats · learn. The bank loads in the background; a saved game can be resumed.
 import { MotionConfig } from 'motion/react'
 import { useCallback, useEffect, useState } from 'react'
 import './App.css'
@@ -9,10 +9,11 @@ import { useGame } from './state/gameStore.ts'
 import { useProgress } from './state/progressStore.ts'
 import { GameScreen } from './ui/GameScreen.tsx'
 import { HomeScreen } from './ui/HomeScreen.tsx'
+import { LearnScreen } from './ui/LearnScreen.tsx'
 import { StatsScreen } from './ui/StatsScreen.tsx'
 
 export function App() {
-  const [screen, setScreen] = useState<'home' | 'game' | 'stats'>('home')
+  const [screen, setScreen] = useState<'home' | 'game' | 'stats' | 'learn'>('home')
   const [bank, setBank] = useState<BankPuzzle[] | null>(null)
   const [error, setError] = useState(false)
   const hasGame = useGame((s) => s.game !== null)
@@ -23,14 +24,16 @@ export function App() {
   }, [])
   useEffect(fetchBank, [fetchBank])
 
+  const play = (p: BankPuzzle) => {
+    useGame.getState().start(p)
+    setScreen('game')
+    window.scrollTo(0, 0)
+  }
   const pick = (level: Level) => {
     if (!bank) return
     const avoid = useGame.getState().game?.id
     const p = pickPuzzle(bank, level, useProgress.getState().solved, Math.random, avoid)
-    if (!p) return
-    useGame.getState().start(p)
-    setScreen('game')
-    window.scrollTo(0, 0)
+    if (p) play(p)
   }
 
   return (
@@ -46,6 +49,8 @@ export function App() {
           />
         ) : screen === 'stats' ? (
           <StatsScreen onHome={() => setScreen('home')} />
+        ) : screen === 'learn' ? (
+          <LearnScreen bank={bank} onHome={() => setScreen('home')} onPractise={play} />
         ) : (
           <HomeScreen
             bank={bank}
@@ -59,6 +64,10 @@ export function App() {
               window.scrollTo(0, 0)
             }}
             onStats={() => setScreen('stats')}
+            onLearn={() => {
+              setScreen('learn')
+              window.scrollTo(0, 0)
+            }}
           />
         )}
       </div>

@@ -10,6 +10,7 @@ import { useGame } from '../state/gameStore.ts'
 import { GameScreen } from './GameScreen.tsx'
 import { StatsScreen } from './StatsScreen.tsx'
 import { HomeScreen } from './HomeScreen.tsx'
+import { LearnScreen } from './LearnScreen.tsx'
 
 // Server rendering reads a store's *initial* state object; copy the live state onto it (test only).
 const render = (el: Parameters<typeof renderToString>[0]) => {
@@ -56,6 +57,14 @@ describe('render smoke', () => {
     for (const name of ['Easy', 'Medium', 'Hard', 'Expert']) expect(html).toContain(`New ${name} game`)
     expect(html).toContain('Resume')
     expect(html).toContain('0 / 40 solved')
+  })
+
+  it('learn screen renders one card per technique with an example and Practise', () => {
+    const html = render(createElement(LearnScreen, { bank: bank as BankPuzzle[], onHome: () => {}, onPractise: () => {} }))
+    expect(html.match(/class="learn-card coach-paper"/g)).toHaveLength(12)
+    expect(html.match(/class="mini"/g)).toHaveLength(12)
+    expect(html.match(/Practise this/g)).toHaveLength(12)
+    expect(html).toContain('swordfish')
   })
 
   it('stats screen renders levels, streak and the technique seals', () => {

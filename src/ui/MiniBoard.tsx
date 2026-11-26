@@ -1,7 +1,7 @@
 // A tiny animated example board: plays its frames on a loop (look → why → result), holding the
 // last one. Overlays, placed digits and strike lines change only opacity / transform. Reduced
 // motion (or a hidden tab): the final frame, still.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { MiniPlay } from './miniFrames.ts'
 import './MiniBoard.css'
 import { useSprings } from './motion.ts'
@@ -14,8 +14,18 @@ export function MiniBoard({ play, label }: { play: MiniPlay; label: string }) {
   const { reduced } = useSprings()
   const last = play.frames.length - 1
   const [k, setK] = useState(0)
+  // only boards on screen animate (the Learn screen has twelve)
+  const root = useRef<HTMLDivElement>(null)
+  const [visible, setVisible] = useState(true)
   useEffect(() => {
-    if (reduced) return
+    const el = root.current
+    if (!el || typeof IntersectionObserver !== 'function') return
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting))
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  useEffect(() => {
+    if (reduced || !visible) return
     const t = setTimeout(
       () => {
         if (!document.hidden) setK((x) => (x >= last ? 0 : x + 1))
@@ -24,7 +34,7 @@ export function MiniBoard({ play, label }: { play: MiniPlay; label: string }) {
       k >= last ? HOLD_MS : STEP_MS,
     )
     return () => clearTimeout(t)
-  }, [k, last, reduced])
+  }, [k, last, reduced, visible])
   const f = play.frames[reduced ? last : Math.min(k, last)]
   const tint = new Set(f.tint)
   const roles = new Map(f.roles)
@@ -35,7 +45,7 @@ export function MiniBoard({ play, label }: { play: MiniPlay; label: string }) {
   const everCands = new Map(play.frames.flatMap((x) => x.cands))
   const everPlace = new Map(play.frames.flatMap((x) => x.place))
   return (
-    <div className="mini" role="img" aria-label={label}>
+    <div className="mini" role="img" aria-label={label} ref={root}>
       {Array.from(play.grid, (ch, i) => (
         <span
           key={i}
