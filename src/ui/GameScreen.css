@@ -112,6 +112,37 @@
   display: none;
 }
 
+/* ---- wide desktop (≥ 1200px, landscape): board flush left, pad column + full-height coach beside it ---- */
+@media (min-width: 1200px) and (orientation: landscape) {
+  .game {
+    --gut: 24px;
+    --pad-col: clamp(272px, 20vw, 340px);
+    --coach-col: clamp(300px, 24vw, 420px);
+    max-width: none;
+  }
+  .game-main {
+    grid-template-columns: var(--board) minmax(0, 1fr);
+    justify-content: start;
+    --board: min(
+      calc(100dvh - var(--bar) - 24px),
+      calc(100vw - 2 * var(--gut) - var(--pad-col) - var(--coach-col) - 2 * var(--col-gap)),
+      900px
+    );
+  }
+  .game-side {
+    grid-template-columns: var(--pad-col) var(--coach-col);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    column-gap: var(--col-gap);
+    height: var(--board);
+    padding-top: 0;
+  }
+  .game-coach {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    padding: 0;
+  }
+}
+
 .pause-cover {
   position: absolute;
   inset: -2%;
