@@ -69,10 +69,16 @@
 }
 /* No 3D sorting inside the board: every child of a preserve-3d element would be its own compositor
    layer (160+). A moving tile gets its depth from perspective on its own parent instead, so its
-   translateZ still projects, and z-index lifts it over its neighbours. */
-.tile,
+   translateZ still projects, and z-index lifts it over its neighbours.
+   Hit-testing: an element with `perspective` inside the tilted tray is mis-hit-tested by Chromium
+   below the stage's perspective origin (rows 5–9 were unclickable; scripts/hit-test.ts). So .tile
+   never has it (the lift carries perspective() in its own transform, useLift.ts), and everything
+   that moves is pointer-events: none — taps always land on the tile's resting slot. */
+.tile:is([data-anim]) .tile-lift {
+  perspective: 600px; /* for the worm / solve wave on .tile-wave; only while it runs */
+}
 .tile-lift {
-  perspective: 600px; /* no layer by itself; only a child that actually moves gets one */
+  pointer-events: none;
 }
 .tile[data-anim] .tile-wave,
 .tile[data-anim='unit'] .tile-shadow-wave,

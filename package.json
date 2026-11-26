@@ -12,7 +12,9 @@
     "test:slow": "vitest run --project slow",
     "test:watch": "vitest --project unit",
     "typecheck": "tsc -b --noEmit",
-    "gen:bank": "node scripts/gen-bank.ts"
+    "gen:bank": "node scripts/gen-bank.ts",
+    "test:hit": "node scripts/hit-test.ts",
+    "check:bundle": "node scripts/check-bundle.ts"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

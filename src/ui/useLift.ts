@@ -9,6 +9,8 @@ export type Lift = { z: number; y: number; scale: number }
 export const REST: Lift = { z: 0, y: 0, scale: 1 }
 /** The selected empty tile: rises well out of the board. */
 export const POP: Lift = { z: 60, y: -6, scale: 1.14 }
+/** Depth for translateZ, in the lift's own transform (not `perspective` on .tile: hit-testing, Board.css). */
+const P = { transformPerspective: 600 }
 
 type Animate = (el: Element, kf: DOMKeyframesDefinition, t?: Transition) => AnimationPlaybackControls
 
@@ -34,7 +36,7 @@ export function useLift(
     if (rising) {
       up.current = true
       delete tile.dataset.settling
-      animate(el, { z, y, scale, scaleY: 1 }, reduced ? instant : SPRING.pop)
+      animate(el, { ...P, z, y, scale, scaleY: 1 }, reduced ? instant : SPRING.pop)
       // the higher it goes, the wider and fainter its shadow
       animate(sh, { opacity: Math.max(0.35, 0.85 - z / 150), scale: 1 + z / 70 }, reduced ? instant : SPRING.pop)
       return
@@ -42,14 +44,14 @@ export function useLift(
     if (!up.current) return // never lifted: nothing to land
     up.current = false
     if (reduced) {
-      animate(el, { z: 0, y: 0, scale: 1, scaleY: 1 }, instant)
+      animate(el, { ...P, z: 0, y: 0, scale: 1, scaleY: 1 }, instant)
       animate(sh, { opacity: 0, scale: 0.9 }, instant)
       return
     }
     tile.dataset.settling = ''
     // falls (accelerating), the shadow tightens under it, then a landing squish
     animate(sh, { opacity: [null, 0.7, 0], scale: [null, 1.02, 0.92] }, { duration: 0.34, times: [0, 0.6, 1] })
-    animate(el, { z: 0, y: 0, scale: 1 }, SPRING.drop).finished.then(() => {
+    animate(el, { ...P, z: 0, y: 0, scale: 1 }, SPRING.drop).finished.then(() => {
       if (token.current !== mine) return
       animate(el, { scaleY: [0.94, 1] }, SPRING.squish).finished.then(() => {
         if (token.current === mine) delete tile.dataset.settling

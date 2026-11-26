@@ -183,7 +183,8 @@
     grid-template-rows: auto auto;
     align-content: center; /* tall phones: the group sits mid-screen, pad within thumb reach */
     align-items: start;
-    gap: clamp(var(--space-3), 2dvh, var(--space-5)); /* room for the tilted tray's near edge */
+    --row-gap: clamp(var(--space-3), 2dvh, var(--space-5)); /* room for the tilted tray's near edge */
+    gap: var(--row-gap);
     padding-block: var(--space-2) var(--space-4);
     --board: min(
       calc(100vw - 2 * var(--gut)),
@@ -216,7 +217,19 @@
     right: 0;
     bottom: 0;
     z-index: 20;
-    max-height: min(70dvh, 560px);
+    /* never over the board (a level-3 hint points at cells): at most the space below it. The group
+       (board + gap + controls) is centred in the rows under the bar, so that space is
+       ((100dvh - bar - pad-top - board) + (pad-bottom + gap + controls)) / 2. Content scrolls inside. */
+    max-height: max(
+      180px,
+      min(
+        70dvh,
+        560px,
+        calc(
+          (100dvh - var(--bar) - var(--space-2) - var(--board) + var(--space-4) + var(--row-gap) + var(--controls)) / 2
+        )
+      )
+    );
     padding: var(--space-3) var(--gut) calc(var(--space-4) + env(safe-area-inset-bottom));
     background: var(--lacquer-2);
     border-top: 1px solid var(--lacquer-edge);

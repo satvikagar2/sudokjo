@@ -30,14 +30,15 @@ Each phase ends with `/test` then `/wrap`. Stretch ideas go in "Later", never in
 - [x] Home: pick difficulty, resume game
 - Done when: a full puzzle can be played on desktop and phone, nothing generic-looking.
 
-## Phase 3 — Coach (skill: hint-engine + design-system)
+## Phase 3 — Coach (skill: hint-engine + design-system) ✅
 - [x] Coach slip beside board (bottom sheet on mobile)
 - [x] Hint ladder button: each press goes one level deeper; level 3 highlights roles on the board
 - [x] Animated eliminations (candidate struck through, then fades) and placement
 - [x] Quick chips: "Hint", "Why?", "How do I choose?" (select cells first), "Check my work"
 - [x] Technique glossary: one card per technique with a mini animated example
 - [x] Mistake handling: tells region, not cell, unless asked twice
-- Done when: replaying this chat's puzzle, the coach gives the same hints I got from Claude.
+- [x] Done when: replaying this chat's puzzle, the coach gives the same hints I got from Claude.
+      (Accepted 2026-11-26: at the XY-wing point the coach gives an easier, valid pointing step.)
 
 ## Phase 4 — 3D + motion (skill: motion-3d) · Opus if needed
 - [ ] Lazy r3f scene behind the board, pauses when tab hidden

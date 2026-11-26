@@ -23,6 +23,12 @@ jobs:
       - run: npm test
       - run: npm run test:slow
       - run: npm run build
+      - run: npm run check:bundle
+      # every board cell must be tappable (real browser hit-test at 4 sizes; runner has Chrome)
+      - run: |
+          npx vite preview --port 4173 --strictPort &
+          for i in $(seq 30); do curl -sf http://localhost:4173/sudokjo/ >/dev/null && break; sleep 1; done
+          npm run test:hit
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
