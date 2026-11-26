@@ -5,8 +5,9 @@ import { SPRING, useSprings } from './motion.ts'
 
 const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9]
 
-export function Notes({ mask, struck, gold = 0 }: { mask: number; struck: number; gold?: number }) {
+export function Notes({ mask, struck }: { mask: number; struck: number }) {
   const { t } = useSprings()
+  if ((mask | struck) === 0) return null // no empty 3×3 grid on blank cells
   return (
     <span className="notes" aria-hidden>
       {DIGITS.map((d) => {
@@ -20,7 +21,7 @@ export function Notes({ mask, struck, gold = 0 }: { mask: number; struck: number
                   key="n"
                   className="note"
                   data-struck={hit || undefined}
-                  data-gold={d === gold || undefined}
+                  data-n={d}
                   initial={{ scale: 0.4, opacity: 0 }}
                   animate={{ scale: 1, opacity: hit ? 0.25 : 1 }}
                   exit={{ scale: 0.8, opacity: 0, transition: t(SPRING.noteOut) }}

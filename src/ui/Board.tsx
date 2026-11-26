@@ -1,7 +1,7 @@
 // The board: a lacquer tray resting at a gentle tilt, 81 thick paper tiles. DOM, not WebGL.
 // Row/column numbers sit in the tray margin; box numbers appear on demand (BoardLabels.tsx).
 import { motion } from 'motion/react'
-import { useRef } from 'react'
+import { memo, useRef } from 'react'
 import { useProgress } from '../state/progressStore.ts'
 import { useUi } from '../state/uiStore.ts'
 import './Board.css'
@@ -9,6 +9,7 @@ import { BoxMarks, EdgeLabels, track } from './BoardLabels.tsx'
 import { SPRING, useSprings } from './motion.ts'
 import { TILT } from './tilt.ts'
 import { Tile } from './Tile.tsx'
+import { useGridPainter } from './useGridPainter.ts'
 import { useTilt } from './useTilt.ts'
 
 const ROWS = Array.from({ length: 9 }, (_, r) => r)
@@ -17,6 +18,8 @@ const LONG_PRESS_MS = 450
 /** `boxes`: boxes the coach is talking about (0-based) — their numbers show. */
 export function Board({ boxes = [] }: { boxes?: readonly number[] }) {
   const { angle, won } = useTilt()
+  const grid = useRef<HTMLDivElement>(null)
+  useGridPainter(grid)
   const { t } = useSprings()
   const always = useProgress((s) => s.settings.showLabels)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -44,20 +47,15 @@ export function Board({ boxes = [] }: { boxes?: readonly number[] }) {
           onContextMenu={(e) => e.preventDefault()}
         >
           <EdgeLabels />
-          <div className="grid" role="grid" aria-label="Sudoku board" aria-rowcount={9} aria-colcount={9}>
-            {ROWS.map((r) => (
-              <div role="row" className="grid-row" key={r}>
-                {ROWS.map((c) => (
-                  <div
-                    key={c}
-                    className="grid-cell"
-                    style={{ gridRow: track(r), gridColumn: track(c) }}
-                  >
-                    <Tile i={r * 9 + c} />
-                  </div>
-                ))}
-              </div>
-            ))}
+          <div
+            className="grid"
+            role="grid"
+            aria-label="Sudoku board"
+            aria-rowcount={9}
+            aria-colcount={9}
+            ref={grid}
+          >
+            <GridCells />
             <BoxMarks boxes={boxes} />
           </div>
         </div>
@@ -65,3 +63,20 @@ export function Board({ boxes = [] }: { boxes?: readonly number[] }) {
     </div>
   )
 }
+
+/** The 81 cells never re-render with the board: each Tile subscribes to its own slice. */
+const GridCells = memo(function GridCells() {
+  return ROWS.map((r) => (
+    <div role="row" className="grid-row" key={r}>
+      {ROWS.map((c) => (
+        <div
+          key={c}
+          className="grid-cell"
+          style={{ gridRow: track(r), gridColumn: track(c) }}
+        >
+          <Tile i={r * 9 + c} />
+        </div>
+      ))}
+    </div>
+  ))
+})

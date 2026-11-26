@@ -1,5 +1,9 @@
-/* Board — direction C "Depth". Tokens only. Tiles inherit 3D through preserve-3d. */
+/* Board — direction C "Depth". Tokens only. The tray tilts in 3D; inside it everything is flat and
+   moving tiles project their own depth (perspective on .tile / .tile-lift). */
 .board-stage {
+  /* type scales with the board. Not a size container on purpose: container queries made every
+     relayout inside the tray re-run style for all 81 tiles. --board comes from GameScreen.css. */
+  --board-px: var(--board, 600px);
   width: 100%;
   perspective-origin: 50% 40%;
 }
@@ -20,14 +24,15 @@
 }
 .tray {
   --pad: 18px;
-  --tracks: repeat(3, 1fr) var(--box-extra) repeat(3, 1fr) var(--box-extra) repeat(3, 1fr);
+  /* minmax(0, 1fr): track sizes never depend on cell content, so a change inside one cell doesn't
+     make the grid re-measure all 81 */
+  --cell: minmax(0, 1fr);
+  --tracks: repeat(3, var(--cell)) var(--box-extra) repeat(3, var(--cell)) var(--box-extra) repeat(3, var(--cell));
   --box-extra: calc(var(--gap-box) - 2 * var(--gap-cell));
   position: relative;
-  container-type: inline-size;
   padding: var(--pad);
   background: var(--lacquer-2);
   border-radius: var(--radius-tray);
-  transform-style: preserve-3d;
   box-shadow:
     inset 0 1px 0 var(--lacquer-edge),
     0 2px 0 var(--lacquer-edge),
@@ -40,17 +45,13 @@
   grid-template-rows: var(--tracks);
   gap: var(--gap-cell);
   aspect-ratio: 1;
-  transform-style: preserve-3d;
-  /* tiles never share the tray's plane: coplanar layers in one 3D context flicker when the tilt moves.
-     6px leaves room for spring overshoot below rest without dipping under the tray. */
-  transform: translateZ(6px);
 }
 .grid-row {
   display: contents;
 }
 .grid-cell {
   min-width: 0;
-  transform-style: preserve-3d;
+  min-height: 0;
 }
 
 /* ---- tile ---- */
@@ -61,10 +62,21 @@
   width: 100%;
   height: 100%;
 }
+/* No 3D sorting inside the board: every child of a preserve-3d element would be its own compositor
+   layer (160+). A moving tile gets its depth from perspective on its own parent instead (
+   perspective on its parent), so its translateZ still projects, and z-index lifts it over neighbours. */
 .tile,
-.tile-lift,
-.tile-wave {
-  transform-style: preserve-3d;
+.tile-lift {
+  perspective: 520px; /* no layer by itself; only a child that actually moves gets one */
+}
+.tile[data-lifted],
+.tile[data-settling],
+.tile[data-anim] {
+  z-index: 2;
+}
+.tile:not([data-lifted]):not([data-settling]) .tile-shadow-lift,
+.tile:not([data-anim]) .tile-shadow-wave {
+  display: none;
 }
 .tile-lift,
 .tile-wave {
@@ -78,7 +90,7 @@
   inset: -16%;
   border-radius: 40%;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--void) 55%, transparent), transparent);
-  translate: 0 8% 0.5px;
+  translate: 0 8%;
   opacity: 0;
   pointer-events: none;
 }
@@ -94,52 +106,31 @@
   border-radius: var(--radius-tile);
   background: var(--paper);
   color: var(--ink);
-  translate: 0 0 2px; /* resting lift; `transform` belongs to Motion */
   box-shadow:
     0 1px 0 var(--paper-edge),
-    0 3px 0 color-mix(in srgb, var(--paper-edge) 70%, var(--void)),
-    0 5px 6px -1px color-mix(in srgb, var(--void) 60%, transparent);
+    0 3px 0 color-mix(in srgb, var(--paper-edge) 70%, var(--void)); /* hard edges only: no blur to raster */
 }
 .tile[data-kind='empty'] .tile-body {
   background: var(--paper-shade);
-  translate: none;
   box-shadow: var(--shadow-empty);
 }
-.tile-dim,
-.tile-hatch,
-.tile-gold,
-.tile-pulse {
+/* dim / hatch / gold: data attributes painted onto tiles by useGridPainter.ts, drawn as pseudo-
+   elements that only exist on marked tiles (no idle overlay boxes on all 81). Dim and hatch switch
+   instantly; gold fades in once. Digit and notes sit above them. */
+.tile[data-dim]:not([data-selected]) .tile-body::before,
+.tile[data-hatch] .tile-body::before,
+.tile[data-gold] .tile-body::after {
+  content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
 }
-.tile-dim {
+.tile[data-dim]:not([data-selected]) .tile-body::before {
   background: color-mix(in srgb, var(--ink) 9%, transparent);
 }
-/* focused digit: steady gold (fades in once, stays until the focus changes) */
-.tile-gold,
-.tile-hatch {
-  opacity: 0;
-  transition: opacity var(--dur-fast) var(--ease-out);
-}
-.tile-gold {
-  background: color-mix(in srgb, var(--gold) 70%, transparent);
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--gold) 80%, var(--ink));
-}
-.tile[data-gold] .tile-gold {
-  opacity: 1;
-}
-/* reduced-motion stand-in for the worm: a brief brightening */
-.tile-pulse {
-  opacity: 0;
-  background: color-mix(in srgb, var(--gold) 25%, var(--paper));
-}
-.tile[data-selected] .tile-gold {
-  box-shadow: inset 0 0 0 2px var(--vermilion);
-}
 /* "the focused digit can't go here": ink hatch, clearly not gold */
-.tile-hatch {
+.tile[data-hatch] .tile-body::before {
   background:
     repeating-linear-gradient(
       135deg,
@@ -148,9 +139,51 @@
     ),
     color-mix(in srgb, var(--ink) 10%, transparent);
 }
-.tile[data-hatch] .tile-hatch {
-  opacity: 1;
+.tile[data-gold] .tile-body::after {
+  background: color-mix(in srgb, var(--gold) 70%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--gold) 80%, var(--ink));
+  animation: tile-fade-in var(--dur-fast) var(--ease-out);
 }
+.tile[data-gold][data-selected] .tile-body::after {
+  box-shadow: inset 0 0 0 2px var(--vermilion);
+}
+@keyframes tile-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.tile-digit,
+.notes {
+  position: relative;
+  z-index: 1;
+}
+.tile[data-gn='1'] .note[data-n='1'],
+.tile[data-gn='2'] .note[data-n='2'],
+.tile[data-gn='3'] .note[data-n='3'],
+.tile[data-gn='4'] .note[data-n='4'],
+.tile[data-gn='5'] .note[data-n='5'],
+.tile[data-gn='6'] .note[data-n='6'],
+.tile[data-gn='7'] .note[data-n='7'],
+.tile[data-gn='8'] .note[data-n='8'],
+.tile[data-gn='9'] .note[data-n='9'] {
+  display: inline-grid;
+  place-items: center;
+  width: 1.45em;
+  height: 1.45em;
+  color: var(--ink);
+  background: var(--gold);
+  border-radius: 50%;
+}
+/* reduced-motion stand-in for the worm: a brief brightening (span exists only with reduced motion) */
+.tile-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: color-mix(in srgb, var(--gold) 25%, var(--paper));
+}
+
 .tile[data-selected] .tile-body {
   box-shadow:
     inset 0 0 0 2px var(--vermilion),
@@ -169,7 +202,7 @@
 /* ---- digits ---- */
 .tile-digit {
   font-family: var(--font-display);
-  font-size: 6.6cqi;
+  font-size: calc(var(--board-px) * 0.066);
   line-height: 1;
   translate: 0 0.04em;
 }
@@ -191,7 +224,7 @@
   padding: 8%;
   font-family: var(--font-mono);
   font-weight: 500;
-  font-size: 2.05cqi;
+  font-size: calc(var(--board-px) * 0.0205);
   line-height: 1;
   color: color-mix(in srgb, var(--ink) 55%, transparent);
 }
@@ -205,15 +238,6 @@
 }
 .note[data-struck] {
   color: var(--vermilion);
-}
-.note[data-gold] {
-  display: inline-grid;
-  place-items: center;
-  width: 1.45em;
-  height: 1.45em;
-  color: var(--ink);
-  background: var(--gold);
-  border-radius: 50%;
 }
 .note-strike {
   position: absolute;
@@ -298,10 +322,9 @@
   display: grid;
   place-items: center;
   font-family: var(--font-display);
-  font-size: 20cqi;
+  font-size: calc(var(--board-px) * 0.2);
   line-height: 1;
   color: color-mix(in srgb, var(--ink) 13%, transparent);
-  translate: 0 0 4px; /* above resting tiles, below lifted ones */
   opacity: 0;
   transition: opacity var(--dur-med) var(--ease-out);
   pointer-events: none;
