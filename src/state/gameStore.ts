@@ -6,6 +6,7 @@ import { createJSONStorage, persist } from 'zustand/middleware'
 import { grade } from '../engine/grade.ts'
 import type { Level } from '../engine/types.ts'
 import { stepFor } from './coach.ts'
+import { FINISH_STEP_MS, finishPlan } from './finish.ts'
 import { useFx } from './fxStore.ts'
 import * as C from './controls.ts'
 import * as G from './game.ts'
@@ -28,6 +29,9 @@ type GameStore = {
   /** Last monotonic clock reading (performance.now); null while paused. Never persisted. */
   clockLast: number | null
   setPaused: (paused: boolean, now?: number) => void
+  /** Finish is filling the last cells one by one; other input waits. Transient. */
+  finishing: boolean
+  finish: () => void
   clockTick: (now?: number) => void
   start: (p: BankPuzzle) => void
   resume: (level: Level) => void
@@ -77,13 +81,14 @@ const later = (fn: () => void) =>
 export const useGame = create<GameStore>()(
   persist(
     (set, get) => {
+      const blocked = () => get().paused || get().finishing
       const update = (fn: (g: GameState) => GameState) => {
         const g = get().game
-        if (g && !get().paused) set({ game: fn(g) })
+        if (g && !blocked()) set({ game: fn(g) })
       }
-      const run = (fn: (g: GameState) => Result) => {
+      const run = (fn: (g: GameState) => Result, force = false) => {
         const g = get().game
-        if (!g || get().paused) return
+        if (!g || (!force && blocked())) return
         const r = fn(g)
         if (r.game !== g) set({ game: r.game })
         if (r.game.status === 'won' && g.status !== 'won') recordWin(r.game)
@@ -95,6 +100,21 @@ export const useGame = create<GameStore>()(
         padDigit: 0,
         paused: false,
         clockLast: null,
+        finishing: false,
+        finish: () => {
+          const g = get().game
+          const plan = g && !blocked() ? finishPlan(g) : null
+          if (!plan) return
+          set({ finishing: true, padDigit: 0 })
+          plan.forEach((p, k) =>
+            setTimeout(() => {
+              const cur = get().game
+              if (cur?.status === 'playing' && cur.id === g!.id)
+                run((x) => G.input({ ...x, selected: p.cell, noteMode: false }, p.digit), true)
+              if (k === plan.length - 1) set({ finishing: false })
+            }, k * FINISH_STEP_MS),
+          )
+        },
         setPaused: (paused, now = performance.now()) => {
           const { game, clockLast } = get()
           if (paused === get().paused) return
@@ -115,6 +135,7 @@ export const useGame = create<GameStore>()(
             saved: without(stash(saved, game), p.level),
             padDigit: 0,
             paused: false,
+            finishing: false,
             clockLast: null,
           })
           useStats.getState().record({ type: 'started', level: p.level })

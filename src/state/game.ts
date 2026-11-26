@@ -89,7 +89,7 @@ export const digitAt = (g: Pick<GameState, 'givens' | 'entries'>, i: number): nu
   givenAt(g, i) || g.entries[i]
 
 /** Givens + entries as an engine Grid. */
-export function boardOf(g: GameState): Uint8Array {
+export function boardOf(g: Pick<GameState, 'givens' | 'entries'>): Uint8Array {
   return Uint8Array.from({ length: 81 }, (_, i) => digitAt(g, i))
 }
 

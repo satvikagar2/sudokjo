@@ -89,6 +89,18 @@
   min-height: 0;
   padding-top: var(--space-2);
 }
+.pad-wrap {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+}
+.finish-key {
+  grid-auto-flow: column;
+  justify-content: space-between;
+  min-height: 44px;
+  padding-inline: var(--space-4);
+  font-size: var(--fs-md);
+}
 .game-coach {
   min-height: 0;
   overflow-y: auto;
@@ -153,6 +165,14 @@
   }
   .only-portrait {
     display: grid;
+  }
+  /* portrait: Finish floats just above the pad strip, so nothing below it moves */
+  .finish-key {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + var(--space-2));
+    z-index: 10;
   }
   /* coach: bottom sheet over the pad */
   .game-coach {

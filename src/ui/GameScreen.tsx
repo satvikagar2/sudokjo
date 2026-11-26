@@ -10,6 +10,7 @@ import { useProgress } from '../state/progressStore.ts'
 import { useUi } from '../state/uiStore.ts'
 import { Board } from './Board.tsx'
 import { CoachCard } from './CoachCard.tsx'
+import { FinishKey } from './FinishKey.tsx'
 import { GameMenu } from './GameMenu.tsx'
 import './GameScreen.css'
 import { HintContext, buildHintView } from './hintView.ts'
@@ -91,7 +92,10 @@ export function GameScreen({ onHome, onNext }: { onHome?: () => void; onNext?: (
           </div>
         </section>
         <section className="game-side">
-          <Pad />
+          <div className="pad-wrap">
+            <FinishKey />
+            <Pad />
+          </div>
           <ToolKeys />
           <div className="game-coach" data-open={coachOpen || undefined}>
             <button
