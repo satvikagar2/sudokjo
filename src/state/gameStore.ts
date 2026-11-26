@@ -7,6 +7,7 @@ import { grade } from '../engine/grade.ts'
 import type { Level } from '../engine/types.ts'
 import { stepFor } from './coach.ts'
 import { useFx } from './fxStore.ts'
+import * as C from './controls.ts'
 import * as G from './game.ts'
 import type { BankPuzzle, GameState, Result } from './game.ts'
 import { useProgress } from './progressStore.ts'
@@ -41,6 +42,9 @@ type GameStore = {
   undo: () => void
   redo: () => void
   hint: () => void
+  reset: () => void
+  reveal: () => void
+  setAutoNotes: (on: boolean) => void
   tick: (ms: number) => void
 }
 
@@ -136,9 +140,15 @@ export const useGame = create<GameStore>()(
         hint: () =>
           run((g) => {
             if (g.status !== 'playing') return { game: g, events: [] }
-            if (g.hintLevel < 4) return { game: G.deepenHint(g), events: [] }
+            if (g.hintLevel < 4) return { game: C.deepenHint(g), events: [] }
             return G.applyStep(g, stepFor(g))
           }),
+        reset: () => {
+          update(C.reset)
+          set({ clockLast: null })
+        },
+        reveal: () => run(C.reveal),
+        setAutoNotes: (on) => update((g) => C.setAutoNotes(g, on)),
         tick: (ms) => update((g) => G.tick(g, ms)),
       }
     },

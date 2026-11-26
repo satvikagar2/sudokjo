@@ -1,6 +1,6 @@
 // Number pad: 9 physical keys with the count still to place. In notes mode the digits shrink.
 import { motion } from 'motion/react'
-import { remaining } from '../state/game.ts'
+import { remaining } from '../state/controls.ts'
 import { useGame } from '../state/gameStore.ts'
 import { SPRING, useSprings } from './motion.ts'
 import './Pad.css'

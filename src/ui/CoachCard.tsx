@@ -12,13 +12,20 @@ import { formatTime } from './time.ts'
 
 const LEVEL_NAMES = ['Look', 'Why', 'See', 'Answer']
 
-type Props = { step: Step; level: HintLevel; won: boolean; elapsed: number; onNext?: () => void }
+type Props = {
+  step: Step
+  level: HintLevel
+  won: boolean
+  revealed?: boolean
+  elapsed: number
+  onNext?: () => void
+}
 
-export function CoachCard({ step, level, won, elapsed, onNext }: Props) {
+export function CoachCard({ step, level, won, revealed = false, elapsed, onNext }: Props) {
   const { t } = useSprings()
   const texts = hintTexts(step)
   const shown = texts.slice(0, level)
-  const stamp = won ? '✓' : level >= 2 ? SEAL[step.technique] : null
+  const stamp = won ? (revealed ? null : '✓') : level >= 2 ? SEAL[step.technique] : null
   return (
     <aside className="coach" aria-label="Coach" aria-live="polite">
       <div className="coach-card">
@@ -40,8 +47,10 @@ export function CoachCard({ step, level, won, elapsed, onNext }: Props) {
         </AnimatePresence>
         {won ? (
           <>
-            <p className="coach-kicker">Solved</p>
-            <p className="coach-lead">Clean finish in {formatTime(elapsed)}.</p>
+            <p className="coach-kicker">{revealed ? 'Revealed' : 'Solved'}</p>
+            <p className="coach-lead">
+              {revealed ? "Here's the full solution. This one doesn't count." : `Clean finish in ${formatTime(elapsed)}.`}
+            </p>
             {onNext && (
               <button type="button" className="key coach-next" data-primary onClick={onNext}>
                 Next puzzle

@@ -11,6 +11,8 @@ type FxStore = {
   wave: { seq: number; delays: number[]; kind: WaveKind }
   reveal: { seq: number; delays: number[] }
   completeSeq: number
+  /** seq of the latest emit: lets tiles ignore stale one-shot plans (e.g. an old reveal). */
+  last: number
   emit: (events: GameEvent[]) => void
 }
 
@@ -23,6 +25,7 @@ export const useFx = create<FxStore>((set) => ({
   wave: { seq: 0, delays: none, kind: 'unit' },
   reveal: { seq: 0, delays: none },
   completeSeq: 0,
+  last: 0,
   emit: (events) => {
     if (events.length === 0) return
     const plan = planFx(events)
@@ -33,6 +36,7 @@ export const useFx = create<FxStore>((set) => ({
       wave: plan.wave ? { seq: s, ...plan.wave } : st.wave,
       reveal: plan.reveal ? { seq: s, delays: plan.reveal } : st.reveal,
       completeSeq: plan.complete ? s : st.completeSeq,
+      last: s,
     }))
   },
 }))

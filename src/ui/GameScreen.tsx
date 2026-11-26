@@ -8,6 +8,7 @@ import { useProgress } from '../state/progressStore.ts'
 import { useUi } from '../state/uiStore.ts'
 import { Board } from './Board.tsx'
 import { CoachCard } from './CoachCard.tsx'
+import { GameMenu } from './GameMenu.tsx'
 import './GameScreen.css'
 import { HintContext, buildHintView } from './hintView.ts'
 import { Pad } from './Pad.tsx'
@@ -29,6 +30,7 @@ export function GameScreen({ onHome, onNext }: { onHome?: () => void; onNext?: (
   const level = useGame((s) => s.game?.level ?? 'easy')
   const hintLevel = useGame((s) => s.game?.hintLevel ?? 0)
   const won = useGame((s) => s.game?.status === 'won')
+  const revealed = useGame((s) => s.game?.revealed ?? false)
   const elapsed = useGame((s) => (s.game?.status === 'won' ? s.game.elapsed : 0))
   const showTimer = useProgress((s) => s.settings.showTimer)
   const coachOpen = useUi((s) => s.coachOpen)
@@ -66,6 +68,7 @@ export function GameScreen({ onHome, onNext }: { onHome?: () => void; onNext?: (
               {paused ? 'Resume' : 'Pause'} <span className="key-hint">P</span>
             </button>
           )}
+          <GameMenu />
         </span>
       </header>
       <main className="game-main">
@@ -87,7 +90,14 @@ export function GameScreen({ onHome, onNext }: { onHome?: () => void; onNext?: (
               aria-label="Close coach"
               onClick={() => useUi.getState().setCoachOpen(false)}
             />
-            <CoachCard step={step} level={hintLevel} won={won} elapsed={elapsed} onNext={onNext} />
+            <CoachCard
+              step={step}
+              level={hintLevel}
+              won={won}
+              revealed={revealed}
+              elapsed={elapsed}
+              onNext={onNext}
+            />
           </div>
         </section>
       </main>

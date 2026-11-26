@@ -46,6 +46,8 @@ export const Tile = memo(function Tile({ i }: { i: number }) {
   const pressSeq = useFx((s) => (s.press.cells.includes(i) ? s.press.seq : 0))
   const shakeSeq = useFx((s) => (s.shake.cells.includes(i) ? s.shake.seq : 0))
   const waveSeq = useFx((s) => (s.wave.delays[i] >= 0 ? s.wave.seq : 0))
+  // Solve: revealed digits drop in one by one (only for the latest plan).
+  const revealDelay = useFx((s) => (s.reveal.seq === s.last ? s.reveal.delays[i] : -1))
 
   useEffect(() => {
     if (pressSeq) press()
@@ -136,7 +138,9 @@ export const Tile = memo(function Tile({ i }: { i: number }) {
                   initial={{ scale: 1.35, y: -4, opacity: 0 }}
                   animate={{ scale: 1, y: 0, opacity: 1 }}
                   exit={{ scale: 1.2, opacity: 0, transition: t(SPRING.digitOut) }}
-                  transition={t(SPRING.digitIn)}
+                  transition={t(
+                    revealDelay > 0 ? { ...SPRING.digitIn, delay: revealDelay / 1000 } : SPRING.digitIn,
+                  )}
                 >
                   {digit}
                 </motion.span>

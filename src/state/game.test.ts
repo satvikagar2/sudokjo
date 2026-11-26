@@ -11,11 +11,11 @@ import {
   moveSelection,
   newGame,
   redo,
-  remaining,
   select,
   undo,
   type GameState,
 } from './game.ts'
+import { remaining } from './controls.ts'
 
 const fresh = (): GameState =>
   newGame({ id: 't', level: 'medium', puzzle: START, solution: START_SOLUTION, score: 0, hardest: '' })

@@ -3,6 +3,7 @@
 import { conflicts } from '../engine/check.ts'
 import { CELL_UNITS, PEERS, UNITS, colOf, rowOf } from '../engine/grid.ts'
 import type { Level, Step } from '../engine/types.ts'
+import { refillAfterErase } from './autoNotes.ts'
 
 export type BankPuzzle = {
   id: string
@@ -97,13 +98,13 @@ const snap = (g: GameState): Snapshot => ({
 })
 
 /** Record the current state before a change; clears redo. */
-function withHistory(g: GameState): GameState {
+export function withHistory(g: GameState): GameState {
   const past = [...g.past, snap(g)]
   if (past.length > HISTORY_CAP) past.shift()
   return { ...g, past, future: [], hintLevel: 0 }
 }
 
-const unchanged = (g: GameState): Result => ({ game: g, events: [] })
+export const unchanged = (g: GameState): Result => ({ game: g, events: [] })
 
 export function select(g: GameState, i: number): GameState {
   return i === g.selected ? g : { ...g, selected: i }
@@ -150,7 +151,7 @@ function place(g: GameState, i: number, d: number): Result {
 }
 
 /** Recompute conflicts and emit conflict / unit / complete events for newly placed cells. */
-function settle(g: GameState, placed: number[], events: GameEvent[]): Result {
+export function settle(g: GameState, placed: number[], events: GameEvent[]): Result {
   const board = boardOf(g)
   const bad = conflicts(board)
   const badSet = new Set(bad)
@@ -182,8 +183,10 @@ export function erase(g: GameState): Result {
   const next = withHistory(g)
   const entries = [...g.entries]
   const notes = [...g.notes]
-  if (entries[i] !== 0) entries[i] = 0
+  const was = entries[i]
+  if (was !== 0) entries[i] = 0
   else notes[i] = 0
+  if (was !== 0 && g.autoNotes) refillAfterErase({ ...next, entries }, notes, i, was)
   const conflictsNow = conflicts(boardOf({ ...next, entries }))
   return {
     game: { ...next, entries, notes, conflicts: conflictsNow },
@@ -241,34 +244,5 @@ export function applyStep(g: GameState, step: Step): Result {
 
 export const setHintLevel = (g: GameState, hintLevel: HintLevel): GameState => ({ ...g, hintLevel })
 
-/** One level deeper on the hint ladder; starting a new ladder counts as one hint used. */
-export function deepenHint(g: GameState): GameState {
-  if (g.status !== 'playing' || g.hintLevel >= 4) return g
-  return { ...g, hintLevel: (g.hintLevel + 1) as HintLevel, hintsUsed: g.hintsUsed + (g.hintLevel === 0 ? 1 : 0) }
-}
-
-/** Share of the puzzle's empty cells the player has filled, 0–1. */
-export function filledFraction(g: Pick<GameState, 'givens' | 'entries'>): number {
-  let open = 0
-  let filled = 0
-  for (let i = 0; i < 81; i++) {
-    if (g.givens[i] !== '.') continue
-    open++
-    if (g.entries[i]) filled++
-  }
-  return open ? filled / open : 1
-}
-
 export const tick = (g: GameState, ms: number): GameState =>
   g.status === 'playing' ? { ...g, elapsed: g.elapsed + ms } : g
-
-/** How many of each digit are still to place (index 1–9). */
-export function remaining(g: GameState): number[] {
-  const left = Array<number>(10).fill(9)
-  left[0] = 0
-  for (let i = 0; i < 81; i++) {
-    const d = digitAt(g, i)
-    if (d) left[d]--
-  }
-  return left
-}
