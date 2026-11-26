@@ -3,7 +3,10 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; }
 html, body, #root { height: 100%; }
 body {
-  background: radial-gradient(120% 80% at 30% 10%, var(--lacquer-2), var(--lacquer) 60%);
+  background:
+    radial-gradient(60% 50% at 40% 45%, var(--lacquer-2), transparent 70%),
+    linear-gradient(175deg, var(--lacquer) 40%, var(--void) 130%);
+  background-attachment: fixed;
   color: var(--text);
   font-family: var(--font-ui);
   -webkit-font-smoothing: antialiased;

@@ -1,0 +1,123 @@
+// One cell. Three stacked layers so effects never fight over the same transform:
+// .tile (hint lift) › .tile-wave (unit/complete wave) › .tile-body (press, shake, visuals).
+import { AnimatePresence, motion, useAnimate } from 'motion/react'
+import { memo, useCallback, useEffect, useRef } from 'react'
+import { sees } from '../engine/grid.ts'
+import { cellName } from '../engine/notation.ts'
+import { useFx } from '../state/fxStore.ts'
+import { digitAt, isGiven } from '../state/game.ts'
+import { useGame } from '../state/gameStore.ts'
+import { useHintCell } from './hintView.ts'
+import { SPRING, useSprings } from './motion.ts'
+import { Notes } from './Notes.tsx'
+
+const LIFT = { pivot: 30, pincer: 16, target: 6, base: 8, source: 8, cover: 4 } as const
+
+export const Tile = memo(function Tile({ i }: { i: number }) {
+  const digit = useGame((s) => (s.game ? digitAt(s.game, i) : 0))
+  const given = useGame((s) => (s.game ? isGiven(s.game, i) : false))
+  const notes = useGame((s) => s.game?.notes[i] ?? 0)
+  const selected = useGame((s) => s.game?.selected === i)
+  const peer = useGame((s) => {
+    const sel = s.game?.selected ?? -1
+    return sel >= 0 && sel !== i && sees(i, sel)
+  })
+  const glowKey = useGame((s) => {
+    const g = s.game
+    if (!g || !digit || g.selected < 0 || g.selected === i) return ''
+    return digitAt(g, g.selected) === digit ? `${g.selected}:${digit}` : ''
+  })
+  const conflict = useGame((s) => s.game?.conflicts.includes(i) ?? false)
+  const select = useGame((s) => s.select)
+  const { role, struck, ghost } = useHintCell(i)
+  const { reduced, t } = useSprings()
+
+  const [body, animate] = useAnimate<HTMLDivElement>()
+  const wave = useRef<HTMLDivElement>(null)
+  const glow = useRef<HTMLSpanElement>(null)
+
+  const press = useCallback(() => {
+    if (!reduced) animate(body.current, { z: [-3, 0], scale: [0.965, 1] }, SPRING.press)
+  }, [reduced, animate, body])
+
+  const pressSeq = useFx((s) => (s.press.cells.includes(i) ? s.press.seq : 0))
+  const shakeSeq = useFx((s) => (s.shake.cells.includes(i) ? s.shake.seq : 0))
+  const waveSeq = useFx((s) => (s.wave.delays[i] >= 0 ? s.wave.seq : 0))
+
+  useEffect(() => {
+    if (pressSeq) press()
+  }, [pressSeq, press])
+
+  useEffect(() => {
+    if (shakeSeq && !reduced) animate(body.current, { x: [4, 0] }, SPRING.shake)
+  }, [shakeSeq, reduced, animate, body])
+
+  useEffect(() => {
+    if (!waveSeq || reduced || !wave.current) return
+    const { delays, lift } = useFx.getState().wave
+    const el = wave.current
+    animate(el, { z: lift }, { ...SPRING.waveUp, delay: delays[i] / 1000 }).then(() =>
+      animate(el, { z: 0 }, SPRING.waveDown),
+    )
+  }, [waveSeq, reduced, animate, i])
+
+  useEffect(() => {
+    if (!glowKey || reduced || !glow.current) return
+    const el = glow.current
+    animate(el, { opacity: 1 }, SPRING.fade).then(() => animate(el, { opacity: 0 }, SPRING.glowOut))
+  }, [glowKey, reduced, animate])
+
+  const kind = given ? 'given' : digit ? 'entry' : 'empty'
+  const label = `${cellName(i)}, ${digit ? digit : notes ? `empty, notes ${notesList(notes)}` : 'empty'}`
+
+  return (
+    <motion.div
+      className="tile"
+      role="gridcell"
+      aria-label={label}
+      aria-selected={selected}
+      data-kind={kind}
+      data-role={role ?? undefined}
+      data-selected={selected || undefined}
+      data-conflict={conflict || undefined}
+      animate={{ z: role ? LIFT[role] : 0 }}
+      transition={t(SPRING.lift)}
+      onPointerDown={() => {
+        select(i)
+        press()
+      }}
+    >
+      <div className="tile-wave" ref={wave}>
+        <div className="tile-body" ref={body}>
+          <motion.span
+            className="tile-dim"
+            aria-hidden
+            initial={false}
+            animate={{ opacity: peer ? 1 : 0 }}
+            transition={t(SPRING.fade)}
+          />
+          <span className="tile-glow" aria-hidden ref={glow} />
+          <AnimatePresence initial={false}>
+            {digit ? (
+              <motion.span
+                key={digit}
+                className="tile-digit"
+                initial={{ z: 18, y: -4, opacity: 0 }}
+                animate={{ z: 0, y: 0, opacity: 1 }}
+                exit={{ z: 14, opacity: 0, transition: t(SPRING.digitOut) }}
+                transition={t(SPRING.digitIn)}
+              >
+                {digit}
+              </motion.span>
+            ) : (
+              <Notes key="notes" mask={notes | ghost} struck={struck} />
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
+    </motion.div>
+  )
+})
+
+const notesList = (m: number) =>
+  [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => m & (1 << d)).join(' ')

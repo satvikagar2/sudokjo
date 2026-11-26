@@ -1,0 +1,192 @@
+/* Board — direction C "Depth". Tokens only. Tiles inherit 3D through preserve-3d. */
+.board-stage {
+  width: 100%;
+  max-width: 640px;
+  perspective-origin: 50% 40%;
+}
+.board-tilt {
+  position: relative;
+  transform-style: preserve-3d;
+}
+/* the tray's shadow on the table */
+.board-shadow {
+  position: absolute;
+  inset: 5% 3% -3% 3%;
+  background: var(--void);
+  border-radius: var(--radius-tray);
+  filter: blur(34px);
+  opacity: 0.7;
+  transform: translateZ(-50px);
+  pointer-events: none;
+}
+.tray {
+  position: relative;
+  container-type: inline-size;
+  padding: 18px;
+  background: var(--lacquer-2);
+  border-radius: var(--radius-tray);
+  transform-style: preserve-3d;
+  box-shadow:
+    inset 0 1px 0 var(--lacquer-edge),
+    0 2px 0 var(--lacquer-edge),
+    0 14px 0 -1px var(--lacquer),
+    var(--shadow-tray-inset);
+}
+.grid {
+  --box-extra: calc(var(--gap-box) - 2 * var(--gap-cell));
+  display: grid;
+  grid-template-columns: repeat(3, 1fr) var(--box-extra) repeat(3, 1fr) var(--box-extra) repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr) var(--box-extra) repeat(3, 1fr) var(--box-extra) repeat(3, 1fr);
+  gap: var(--gap-cell);
+  aspect-ratio: 1;
+  transform-style: preserve-3d;
+}
+.grid-row {
+  display: contents;
+}
+.grid-cell {
+  min-width: 0;
+  transform-style: preserve-3d;
+}
+
+/* ---- tile ---- */
+.tile,
+.tile-wave,
+.tile-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+.tile {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.tile-body {
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-tile);
+  background: var(--paper);
+  color: var(--ink);
+  translate: 0 0 2px; /* resting lift; `transform` belongs to Motion */
+  box-shadow:
+    0 1px 0 var(--paper-edge),
+    0 3px 0 color-mix(in srgb, var(--paper-edge) 70%, var(--void)),
+    0 5px 6px -1px color-mix(in srgb, var(--void) 60%, transparent);
+}
+.tile[data-kind='empty'] .tile-body {
+  background: var(--paper-shade);
+  translate: none;
+  box-shadow: var(--shadow-empty);
+}
+.tile-dim,
+.tile-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.tile-dim {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.tile-glow {
+  opacity: 0;
+  box-shadow: inset 0 0 0 2px var(--gold), 0 0 14px 2px color-mix(in srgb, var(--gold) 55%, transparent);
+}
+.tile[data-selected] .tile-body {
+  box-shadow:
+    inset 0 0 0 2px var(--vermilion),
+    0 1px 0 var(--paper-edge),
+    0 3px 0 color-mix(in srgb, var(--paper-edge) 70%, var(--void));
+}
+.tile[data-kind='empty'][data-selected] .tile-body {
+  box-shadow: inset 0 0 0 2px var(--vermilion), var(--shadow-empty);
+}
+
+/* ---- digits ---- */
+.tile-digit {
+  font-family: var(--font-display);
+  font-size: 6.6cqi;
+  line-height: 1;
+  translate: 0 0.04em;
+}
+.tile[data-kind='entry'] .tile-digit {
+  font-style: italic;
+  color: var(--ink-blue);
+}
+.tile[data-conflict] .tile-digit {
+  color: var(--vermilion);
+}
+
+/* ---- notes ---- */
+.notes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: 100%;
+  height: 100%;
+  padding: 8%;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 2.05cqi;
+  line-height: 1;
+  color: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.note-slot {
+  display: grid;
+  place-items: center;
+}
+.note {
+  position: relative;
+  display: inline-block;
+}
+.note[data-struck] {
+  color: var(--vermilion);
+}
+.note-strike {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  top: 50%;
+  height: 0.14em;
+  background: var(--vermilion);
+  transform-origin: left center;
+}
+
+/* ---- hint roles (level 3) ---- */
+.tile[data-role='pivot'] .tile-body {
+  background: color-mix(in srgb, var(--gold) 35%, var(--paper));
+  box-shadow:
+    inset 0 0 0 2px var(--gold),
+    0 3px 0 var(--paper-edge),
+    0 10px 0 color-mix(in srgb, var(--gold) 70%, var(--void)),
+    0 30px 24px -8px color-mix(in srgb, var(--void) 75%, transparent);
+}
+.tile[data-role='pincer'] .tile-body {
+  background: var(--paper);
+  box-shadow:
+    inset 0 0 0 2px var(--gold),
+    0 2px 0 var(--paper-edge),
+    0 6px 0 color-mix(in srgb, var(--gold) 60%, var(--void)),
+    0 18px 18px -6px color-mix(in srgb, var(--void) 70%, transparent);
+}
+.tile[data-role='source'] .tile-body,
+.tile[data-role='base'] .tile-body {
+  box-shadow:
+    inset 0 0 0 2px var(--jade),
+    0 2px 0 var(--paper-edge),
+    0 8px 10px -4px color-mix(in srgb, var(--void) 60%, transparent);
+}
+.tile[data-role='target'] .tile-body {
+  background: var(--paper);
+  box-shadow:
+    0 2px 0 var(--paper-edge),
+    0 8px 10px -4px color-mix(in srgb, var(--void) 60%, transparent);
+}
+
+@media (max-width: 700px) {
+  .tray {
+    padding: var(--space-2);
+  }
+}

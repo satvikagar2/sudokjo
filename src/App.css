@@ -1,29 +1,6 @@
-.shell {
-  min-height: 100%; display: flex; align-items: center; justify-content: center;
-  gap: var(--space-7); padding: var(--space-6); flex-wrap: wrap;
-}
-.tray {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap-box);
-  padding: 18px; background: var(--lacquer-2); border: 1px solid var(--lacquer-edge);
-  border-radius: var(--radius-tray); box-shadow: var(--shadow-tray);
-  width: min(92vw, 520px); aspect-ratio: 1;
-}
-.box { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap-cell); }
-.tile {
-  background: var(--paper-shade); border-radius: var(--radius-tile);
-  display: grid; place-items: center; color: var(--ink);
-  font-family: var(--font-display); font-size: clamp(18px, 4.2vw, 30px);
-}
-.tile.given { background: var(--paper); box-shadow: var(--shadow-given); }
-.slip {
-  position: relative; width: 260px; padding: var(--space-5); background: var(--paper);
-  color: var(--ink); border-radius: 2px; transform: rotate(-0.6deg);
-  box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.6); line-height: 1.5; font-size: 15px;
-}
-.slip .lead { font-family: var(--font-display); font-size: 28px; margin-bottom: var(--space-2); }
-.slip code { font-family: var(--font-mono); font-size: 13px; }
-.seal {
-  position: absolute; top: var(--space-4); right: var(--space-4); width: 28px; height: 28px;
-  display: grid; place-items: center; background: var(--vermilion); color: var(--paper);
-  font-family: var(--font-display); border-radius: 3px; transform: rotate(4deg);
+.app {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding: var(--space-6) var(--space-4);
 }

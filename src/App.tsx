@@ -1,32 +1,21 @@
-// Placeholder shell — replaced in Phase 2. Shows the tray look with the START puzzle.
-import { START } from './engine/fixtures'
+// App shell. (Step 1: board only, on the START puzzle. Home + persistence come next.)
+import { MotionConfig } from 'motion/react'
+import { useEffect } from 'react'
 import './App.css'
+import { START, START_SOLUTION } from './engine/fixtures.ts'
+import { useGame } from './state/gameStore.ts'
+import { Board } from './ui/Board.tsx'
 
-export default function App() {
+const DEMO = { id: 'start', level: 'medium' as const, puzzle: START, solution: START_SOLUTION, score: 0, hardest: '' }
+
+export function App() {
+  const hasGame = useGame((s) => s.game !== null)
+  useEffect(() => {
+    if (!useGame.getState().game) useGame.getState().start(DEMO)
+  }, [])
   return (
-    <main className="shell">
-      <div className="tray" role="grid" aria-label="Sudoku board preview">
-        {Array.from({ length: 9 }, (_, b) => (
-          <div className="box" key={b}>
-            {Array.from({ length: 9 }, (_, k) => {
-              const r = Math.floor(b / 3) * 3 + Math.floor(k / 3)
-              const c = (b % 3) * 3 + (k % 3)
-              const ch = START[r * 9 + c]
-              return (
-                <div className={ch === '.' ? 'tile' : 'tile given'} key={k} role="gridcell"
-                  aria-label={`r${r + 1}c${c + 1}${ch === '.' ? ', empty' : `, ${ch}`}`}>
-                  {ch === '.' ? '' : ch}
-                </div>
-              )
-            })}
-          </div>
-        ))}
-      </div>
-      <aside className="slip">
-        <span className="seal">S</span>
-        <p className="lead">Sudokjo</p>
-        <p>Phase 1 (engine) is done. Open Claude Code and run <code>/kickoff</code>.</p>
-      </aside>
-    </main>
+    <MotionConfig reducedMotion="user">
+      <main className="app">{hasGame && <Board />}</main>
+    </MotionConfig>
   )
 }
