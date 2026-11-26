@@ -40,7 +40,10 @@ Cells are indexed 0–80 in code (`i = r*9 + c`, 0-based). Everything shown to t
 - `brand/icon.svg` + `icon-small.svg` · logo (speech box, 3×3, red centre) · small = favicon ≤ 32 px
 - `public/` · favicon.svg/-16/-32.png, apple-touch-icon, icon-192/512 (maskable), og.png 1200×630, manifest.webmanifest
 - `src/main.tsx` · entry
-- `src/App.tsx` · shell: home ↔ game · stats · learn, loads bank, picks puzzles (MotionConfig reducedMotion=user)
+- `src/App.tsx` · shell: home ↔ game · stats · learn, loads bank, picks puzzles (MotionConfig reducedMotion=user) + Backdrop
+- `src/ui/Backdrop.tsx` · lazy-loads scene/Scene after first paint + idle; none with reduced motion; failed load → nothing
+- `src/scene/Scene.tsx` + `.css` · r3f canvas fixed behind app (z −1, no pointer events), motes shader, demand frameloop + ticker
+- `src/scene/motes.ts` · mote data (≤ 400, seeded) + CPU mirror of the drift · `ticker.ts` · fps-capped rAF, stops while hidden
 - `src/index.css` · global reset, lacquer background, imports tokens + keys
 - `src/styles/tokens.css` · design tokens (colours, type scale, spacing, shadows, motion) + `[data-theme='morning']`
 - `src/styles/keys.css` · shared physical-key styles (`.key`, `[data-primary]`, `aria-pressed`) + `.chip` paper tags
@@ -63,7 +66,7 @@ Cells are indexed 0–80 in code (`i = r*9 + c`, 0-based). Everything shown to t
 - `src/state/progressStore.ts` · persisted settings (tilt, timer, showLabels, shortNotation) + solved times
 - `src/state/bank.ts` · fetch public/puzzles.json (cached), pickPuzzle (prefers unsolved), countSolved
 - `src/state/safeStorage.ts` · localStorage that never throws
-- `src/ui/GameScreen.tsx` + `.css` · 100dvh no-scroll layout (≥1200: board flush left + pad col + coach col; landscape side column; portrait strip + coach sheet)
+- `src/ui/GameScreen.tsx` + `.css` · 100dvh no-scroll layout (≥1200: board flush left + pad col + coach col; landscape side column; portrait strip + coach sheet capped below the board)
 - `src/ui/GameMenu.tsx` · ⋯ menu: auto notes, label settings, Reset/Solve (Confirm) · `Confirm.tsx` · native dialog slip
 - `src/ui/PauseCover.tsx` · frosted board cover · `useGameClock.ts` · 1 s clock tick, pause on hidden/blur
 - `src/ui/SavedTick.tsx` · "Saved ✓" after each move · `StatsScreen.tsx` · stats, seals, export/import/reset
@@ -72,7 +75,7 @@ Cells are indexed 0–80 in code (`i = r*9 + c`, 0-based). Everything shown to t
 - `src/ui/paperTexture.ts` · newsprint grain PNG rendered once, installed as one stylesheet rule
 - `src/ui/BoardLabels.tsx` · row/col numbers in tray margin, box watermarks (coach box / Alt / Show labels)
 - `src/ui/Tile.tsx` · one cell: shadows + lift › wave › body; re-renders only for its own state; no preserve-3d
-- `src/ui/useLift.ts` · interruptible pop (z 60, y −6, ×1.14) + landing squish · `useWave.ts` · worm + solve (WAAPI, imperative fx subscribe)
+- `src/ui/useLift.ts` · interruptible pop (z 60, y −6, ×1.14) + landing squish; depth via transformPerspective · `useWave.ts` · worm + solve (WAAPI, imperative fx subscribe)
 - `src/ui/frameBatch.ts` · inFrames: ≤ 12 jobs per frame (wave starts), wait taken off delays
 - `src/ui/useCoachPainter.ts` · data-pick / data-link / data-flag on tiles + `.link-region` grid-area outline
 - `src/ui/SolvedCard.tsx` · card after the solve sequence · `FinishKey.tsx` · Finish key above the pad
@@ -113,14 +116,16 @@ Cells are indexed 0–80 in code (`i = r*9 + c`, 0-based). Everything shown to t
 - `scripts/gen-bank.ts` · `npm run gen:bank [-- n]` → public/puzzles.json (Node ≥ 22.18; engine imports use `.ts` so plain node runs it)
 - `index.html` · meta: canonical + og:url/og:image/twitter:image absolute to https://satvikagar2.github.io/sudokjo/
 - `scripts/gen-examples.ts` · `node scripts/gen-examples.ts` → engine/examples.json + practice.json (rerun after bank/engine changes)
+- `scripts/hit-test.ts` · `npm run test:hit [url]`: headless Edge/Chrome (CDP, no deps), elementFromPoint on all 81 tiles, 4 sizes × 6 states; HIT_SHOT=dir screenshots (CI)
+- `scripts/check-bundle.ts` · `npm run check:bundle` after build: initial JS < 200 KB gz, three.js only in lazy chunk (CI)
 - `public/puzzles.json` · bank: 160 puzzles (40/level), verified by `src/engine/bank.test.ts`
 
 ## State Log (newest first, max 8 lines, each ≤ 1 line)
-- Phase 3 items all ticked (elim fade + ink-in, OG URLs). "Done when" left to user: at chat's XY moment coach gives easier pointing, not XY-wing. Next: Phase 4.
+- Row-9 bug fixed (nested `perspective` broke hit-testing on the tilted board; test:hit guards it). Phase 4 item 1 done (motes backdrop, 152 KB initial). Next: Phase 4 item 2.
+- Phase 3 ✅ (elim fade + ink-in, OG URLs). Done-when accepted: at the chat's XY moment the coach gives easier pointing.
 - Part B done (layout ≥1200, win frame ≤33 ms, logo, coach panel+chips, links, terms, Learn, START replay test). Left: animated elims fade; lvl-3 raster frames 130–340 ms (headless).
 - Fixes pass: perf (539→19 layers; profile via headless Edge CDP), newsprint board, bigger board, pop/worm/solve, auto-notes mask, Finish. Next: Phase 3 Part B 10–13.
-- Perf rules: no preserve-3d inside the board; no data URIs in CSS vars; waves = WAAPI transform strings; promote wave tiles together.
+- Perf rules: no preserve-3d or `perspective` on resting tiles inside the board (hit-testing); no data URIs in CSS vars; waves = WAAPI transform strings; promote wave tiles together.
 - Phase 3 Part A done (flicker fix, rise, gold/hatch, worm, saves+stats, pause, no-scroll layout, ⋯ menu, labels+words). Next: Part B items 10–13.
 - Phase 2 built (board, motion, input, store, persistence, home); needs user's visual pass on desktop + phone. Next: Phase 3.
 - Direction picked: C "Depth" — 9° resting tilt → 3° on input, back after 4 s; top row ≥ 92% size; off on phones. /lab deleted.
-- Phase 1 complete: bank 160 (40/level) committed + tested; slow generator tests in `npm run test:slow`, CI runs both.
