@@ -7,15 +7,17 @@
   grid-template-columns: auto auto;
   justify-content: space-between;
   gap: var(--space-2);
+  min-height: 44px;
   text-align: left;
 }
 .tools-hint {
   grid-column: 1 / -1;
 }
 
-@media (max-width: 700px) {
+@media (orientation: portrait), (max-width: 639px) {
   .tools {
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
+    gap: var(--space-1);
   }
   .tools .key {
     grid-template-columns: 1fr;

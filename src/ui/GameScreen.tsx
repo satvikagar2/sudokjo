@@ -1,9 +1,11 @@
-// Game screen: tilted board + pad on the left, coach card + tool keys on the right.
+// Game screen: top bar, tilted board, pad + tool keys + coach. Layout is pure CSS (GameScreen.css):
+// side column in landscape, pad strip + bottom-sheet coach in portrait. Never scrolls.
 import { useMemo } from 'react'
-import { engineStateOf } from '../state/coach.ts'
 import { nextStep } from '../engine/nextStep.ts'
+import { engineStateOf } from '../state/coach.ts'
 import { useGame } from '../state/gameStore.ts'
 import { useProgress } from '../state/progressStore.ts'
+import { useUi } from '../state/uiStore.ts'
 import { Board } from './Board.tsx'
 import { CoachCard } from './CoachCard.tsx'
 import './GameScreen.css'
@@ -29,6 +31,7 @@ export function GameScreen({ onHome, onNext }: { onHome?: () => void; onNext?: (
   const won = useGame((s) => s.game?.status === 'won')
   const elapsed = useGame((s) => (s.game?.status === 'won' ? s.game.elapsed : 0))
   const showTimer = useProgress((s) => s.settings.showTimer)
+  const coachOpen = useUi((s) => s.coachOpen)
 
   // One engine pass per board change (not per selection or tick).
   const { step, state } = useMemo(() => {
@@ -46,13 +49,9 @@ export function GameScreen({ onHome, onNext }: { onHome?: () => void; onNext?: (
   return (
     <div className="game">
       <header className="game-top">
-        {onHome ? (
-          <button type="button" className="key game-home" onClick={onHome}>
-            Sudokjo
-          </button>
-        ) : (
-          <span className="game-mark">Sudokjo</span>
-        )}
+        <button type="button" className="key game-home" onClick={onHome} disabled={!onHome}>
+          Sudokjo
+        </button>
         <span className="game-meta">
           <SavedTick />
           <span>{level}</span>
@@ -77,11 +76,19 @@ export function GameScreen({ onHome, onNext }: { onHome?: () => void; onNext?: (
             </HintContext.Provider>
             <PauseCover />
           </div>
-          <Pad />
         </section>
         <section className="game-side">
-          <CoachCard step={step} level={hintLevel} won={won} elapsed={elapsed} onNext={onNext} />
+          <Pad />
           <ToolKeys />
+          <div className="game-coach" data-open={coachOpen || undefined}>
+            <button
+              type="button"
+              className="sheet-close"
+              aria-label="Close coach"
+              onClick={() => useUi.getState().setCoachOpen(false)}
+            />
+            <CoachCard step={step} level={hintLevel} won={won} elapsed={elapsed} onNext={onNext} />
+          </div>
         </section>
       </main>
     </div>

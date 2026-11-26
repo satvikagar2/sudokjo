@@ -1,7 +1,6 @@
 /* Board — direction C "Depth". Tokens only. Tiles inherit 3D through preserve-3d. */
 .board-stage {
   width: 100%;
-  max-width: 640px;
   perspective-origin: 50% 40%;
 }
 .board-tilt {

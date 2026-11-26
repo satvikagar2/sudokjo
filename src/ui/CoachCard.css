@@ -72,7 +72,7 @@
   color: var(--vermilion);
 }
 
-@media (max-width: 960px) {
+@media (orientation: portrait), (max-width: 639px) {
   .coach-card {
     transform: none;
   }
