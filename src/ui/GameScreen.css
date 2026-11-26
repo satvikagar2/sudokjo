@@ -2,10 +2,10 @@
    Landscape: board left (fits the height), pad + tools + coach in a column on the right.
    Portrait: bar, board, pad strip + tools under it; the coach is a bottom sheet over the pad. */
 .game {
-  --gut: var(--space-4);
-  --bar: 56px;
-  --side: clamp(272px, 28vw, 360px);
-  --col-gap: clamp(var(--space-5), 4vw, var(--space-7));
+  --gut: 12px; /* outer margin */
+  --bar: 44px;
+  --side: clamp(264px, 26vw, 340px); /* pad + tools + coach column */
+  --col-gap: clamp(var(--space-4), 2.5vw, var(--space-6));
   height: 100dvh;
   overflow: hidden;
   display: grid;
@@ -22,7 +22,8 @@
   min-width: 0;
 }
 .game-home {
-  min-height: 40px;
+  min-height: 34px;
+  padding-block: 0;
   font-family: var(--font-display);
   font-size: var(--fs-lg);
 }
@@ -47,7 +48,8 @@
   letter-spacing: 0.08em;
 }
 .game-pause {
-  min-height: 36px;
+  min-height: 34px;
+  padding-block: 0;
   grid-auto-flow: column;
   gap: var(--space-2);
   letter-spacing: normal;
@@ -61,12 +63,12 @@
   align-items: center;
   gap: var(--col-gap);
   min-height: 0;
-  padding-bottom: var(--space-4);
-  /* board edge: fits the height (minus room for the tilt and cast shadow) and the width */
+  padding-bottom: 12px;
+  /* board edge: fits the height and the width beside the side column (tilt.ts: ≤ 900px) */
   --board: min(
-    calc(100dvh - var(--bar) - var(--space-4) - 28px),
+    calc(100dvh - var(--bar) - 24px),
     calc(100vw - 2 * var(--gut) - var(--side) - var(--col-gap)),
-    880px
+    900px
   );
 }
 .game-board {
@@ -83,7 +85,7 @@
   align-content: start;
   gap: var(--space-4);
   height: 100%;
-  max-height: calc(var(--board) + 28px);
+  max-height: var(--board);
   min-height: 0;
   padding-top: var(--space-2);
 }
@@ -127,7 +129,6 @@
 /* ---- portrait (tablets, phones) ---- */
 @media (orientation: portrait), (max-width: 639px) {
   .game {
-    --bar: 52px;
     --controls: 128px; /* pad strip + tool keys + gaps */
   }
   .game-main {
@@ -139,8 +140,8 @@
     padding-block: var(--space-2) var(--space-4);
     --board: min(
       calc(100vw - 2 * var(--gut)),
-      calc(100dvh - var(--bar) - var(--controls) - var(--space-5)),
-      880px
+      calc(100dvh - var(--bar) - var(--controls) - 24px),
+      900px
     );
   }
   .game-side {
@@ -194,7 +195,6 @@
 @media (max-width: 420px) {
   .game {
     --gut: var(--space-2);
-    --bar: 48px;
     --controls: 112px;
   }
   .game-home {

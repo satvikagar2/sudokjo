@@ -1,10 +1,10 @@
 // Board tilt geometry. Rule: top-row digits ≥ 92% of bottom-row size (see tilt.test.ts).
 export const TILT = {
-  perspective: 1600, // px, on the board stage
+  perspective: 1800, // px, on the board stage
   rest: 9, // deg rotateX while idle
   engaged: 3, // deg while selecting/typing
   idleMs: 4000, // settle back after this long without input
-  maxBoard: 640, // px, largest rendered tray (CSS caps it)
+  maxBoard: 900, // px, largest rendered tray (GameScreen.css caps --board at this)
   phoneQuery: '(max-width: 700px)',
 } as const
 
