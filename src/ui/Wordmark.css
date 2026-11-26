@@ -1,0 +1,17 @@
+.wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--font-print);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--paper);
+  white-space: nowrap;
+}
+.wordmark-o {
+  height: 0.74em;
+  width: auto;
+  margin-left: 0.05em;
+  /* the bubble's tail hangs below the baseline like a descender */
+  transform: translateY(0.14em);
+}

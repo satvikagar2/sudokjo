@@ -22,6 +22,7 @@ import { Timer } from './Timer.tsx'
 import { ToolKeys } from './ToolKeys.tsx'
 import { useGameClock } from './useGameClock.ts'
 import { useKeyboard } from './useKeyboard.ts'
+import { Wordmark } from './Wordmark.tsx'
 
 export function GameScreen({ onHome, onNext }: { onHome?: () => void; onNext?: () => void }) {
   useKeyboard()
@@ -62,8 +63,8 @@ export function GameScreen({ onHome, onNext }: { onHome?: () => void; onNext?: (
   return (
     <div className="game">
       <header className="game-top">
-        <button type="button" className="key game-home" onClick={onHome} disabled={!onHome}>
-          Sudokjo
+        <button type="button" className="game-home" onClick={onHome} disabled={!onHome} aria-label="Sudokjo, home">
+          <Wordmark />
         </button>
         <span className="game-meta">
           <SavedTick />
