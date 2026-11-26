@@ -36,6 +36,8 @@ export const Tile = memo(function Tile({ i }: { i: number }) {
 
   const [body, animate] = useAnimate<HTMLDivElement>()
   const wave = useRef<HTMLDivElement>(null)
+  const waveShadow = useRef<HTMLSpanElement>(null)
+  const pulse = useRef<HTMLSpanElement>(null)
 
   const press = useCallback(() => {
     if (!reduced) animate(body.current, { scale: [0.94, 1] }, SPRING.press)
@@ -53,12 +55,25 @@ export const Tile = memo(function Tile({ i }: { i: number }) {
     if (shakeSeq && !reduced) animate(body.current, { x: [4, 0] }, SPRING.shake)
   }, [shakeSeq, reduced, animate, body])
 
+  // Unit-complete worm / puzzle-complete wave: rise high with a spreading shadow, bounce back down.
+  // Reduced motion: a short brightness pulse instead, no movement.
   useEffect(() => {
-    if (!waveSeq || reduced || !wave.current) return
+    if (!waveSeq) return
     const { delays, kind } = useFx.getState().wave
+    const delay = delays[i] / 1000
+    if (reduced) {
+      if (pulse.current) animate(pulse.current, { opacity: [0, 0.8, 0] }, { duration: 0.4, delay: 0 })
+      return
+    }
     const el = wave.current
-    animate(el, { z: WAVE[kind].lift }, { ...SPRING.wormUp, delay: delays[i] / 1000 }).then(() =>
-      animate(el, { z: 0 }, SPRING.wormDown),
+    const sh = waveShadow.current
+    if (!el || !sh) return
+    const { lift, scale } = WAVE[kind]
+    animate(el, { z: lift, scale }, { ...SPRING.wormUp, delay }).then(() =>
+      animate(el, { z: 0, scale: 1 }, SPRING.wormDown),
+    )
+    animate(sh, { opacity: 1, scale: 1.3 }, { ...SPRING.wormUp, delay }).then(() =>
+      animate(sh, { opacity: 0, scale: 0.9 }, SPRING.sink),
     )
   }, [waveSeq, reduced, animate, i])
 
@@ -94,6 +109,7 @@ export const Tile = memo(function Tile({ i }: { i: number }) {
         animate={{ opacity: lifted ? Math.min(1, 0.35 + z / 30) : 0, scale: lifted ? 1 + z / 120 : 0.9 }}
         transition={t(lifted ? SPRING.lift : SPRING.sink)}
       />
+      <span className="tile-shadow" aria-hidden ref={waveShadow} />
       <motion.div
         className="tile-lift"
         initial={false}
@@ -111,6 +127,7 @@ export const Tile = memo(function Tile({ i }: { i: number }) {
             />
             <span className="tile-hatch" aria-hidden />
             <span className="tile-gold" aria-hidden />
+            <span className="tile-pulse" aria-hidden ref={pulse} />
             <AnimatePresence initial={false}>
               {digit ? (
                 <motion.span

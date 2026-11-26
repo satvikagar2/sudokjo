@@ -106,7 +106,8 @@
 }
 .tile-dim,
 .tile-hatch,
-.tile-gold {
+.tile-gold,
+.tile-pulse {
   position: absolute;
   inset: 0;
   border-radius: inherit;
@@ -127,6 +128,11 @@
 }
 .tile[data-gold] .tile-gold {
   opacity: 1;
+}
+/* reduced-motion stand-in for the worm: a brief brightening */
+.tile-pulse {
+  opacity: 0;
+  background: color-mix(in srgb, var(--gold) 25%, var(--paper));
 }
 .tile[data-selected] .tile-gold {
   box-shadow: inset 0 0 0 2px var(--vermilion);
