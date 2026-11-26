@@ -17,7 +17,7 @@ Each phase ends with `/test` then `/wrap`. Stretch ideas go in "Later", never in
 - [x] `explainCells(state, cells)`: answers "how do I choose between these?" (locked sets etc.)
 - [x] `check.ts`: wrong digit vs solution, user pencil marks that delete the true digit
 - [x] `grade.ts` + `generate.ts`: difficulty = hardest technique needed; generator with symmetry
-- [ ] `scripts/gen-bank.ts` → `public/puzzles.json` (≥ 40 per level: Easy/Medium/Hard/Expert)
+- [x] `scripts/gen-bank.ts` → `public/puzzles.json` (≥ 40 per level: Easy/Medium/Hard/Expert)
 - Done when: `npm test` green incl. fixtures; START solves by logic alone; XY-wing fixture passes.
 
 ## Phase 2 — Board + design system (skill: design-system)

@@ -5,6 +5,7 @@
   --lacquer-edge: #2b2622;
   --paper: #efe6d6;
   --paper-shade: #d9cdb8;
+  --paper-edge: #b9aa90; /* tile thickness / cut edge */
   --ink: #221d18;
   --ink-blue: #2f4b6e;
   --vermilion: #d9432a;
@@ -12,24 +13,52 @@
   --gold: #c49a45;
   --text: #e9dfcf;
   --text-dim: #a39886;
+  --void: #000; /* shadow base only */
 
   --font-display: 'Instrument Serif', Georgia, serif;
   --font-ui: 'Schibsted Grotesk', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --fs-2xs: 11px; --fs-xs: 12px; --fs-sm: 13px; --fs-md: 15px;
+  --fs-lg: 21px; --fs-xl: 32px; --fs-2xl: 44px; --fs-3xl: 88px;
 
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
   --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 72px;
 
   --radius-tile: 3px;
   --radius-tray: 14px;
+  --radius-slip: 2px;
   --gap-cell: 2px;
   --gap-box: 6px;
 
   --shadow-tray: 0 30px 80px -20px rgb(0 0 0 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.04);
+  --shadow-tray-inset: inset 0 2px 10px rgb(0 0 0 / 0.55);
   --shadow-given: inset 0 1px 2px rgb(0 0 0 / 0.18);
+  --shadow-empty: inset 0 2px 3px rgb(0 0 0 / 0.14);
+  --shadow-slip: 0 18px 40px -18px rgb(0 0 0 / 0.6), 0 2px 0 rgb(0 0 0 / 0.08);
+  --shadow-key: 0 3px 0 var(--lacquer), 0 8px 18px -8px rgb(0 0 0 / 0.8);
+  --shadow-float: 0 60px 90px -30px rgb(0 0 0 / 0.85);
 
   --dur-fast: 140ms; --dur-med: 220ms; --dur-slow: 420ms;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* "Morning paper" light theme: pale cypress tray, white tiles, same accents. Scoped so it can
+   apply to a subtree (lab study B) or to <html> later (Phase 6). */
+[data-theme='morning'] {
+  --lacquer: #f4f0e6; /* page */
+  --lacquer-2: #e8e1d3; /* tray: pale cypress */
+  --lacquer-edge: #cfc5b2;
+  --paper: #fffdf8;
+  --paper-shade: #f1ece2;
+  --paper-edge: #d8cfbf;
+  --text: #221d18;
+  --text-dim: #6f6556;
+  --shadow-tray: 0 24px 50px -28px rgb(60 45 25 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.6);
+  --shadow-tray-inset: inset 0 1px 4px rgb(60 45 25 / 0.18);
+  --shadow-given: inset 0 1px 1px rgb(60 45 25 / 0.12);
+  --shadow-empty: inset 0 1px 2px rgb(60 45 25 / 0.1);
+  --shadow-slip: 0 10px 30px -18px rgb(60 45 25 / 0.5);
 }
 
 @media (prefers-reduced-motion: reduce) {
