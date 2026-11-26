@@ -3,6 +3,7 @@ import { useMemo } from 'react'
 import { engineStateOf } from '../state/coach.ts'
 import { nextStep } from '../engine/nextStep.ts'
 import { useGame } from '../state/gameStore.ts'
+import { useProgress } from '../state/progressStore.ts'
 import { Board } from './Board.tsx'
 import { CoachCard } from './CoachCard.tsx'
 import './GameScreen.css'
@@ -22,6 +23,7 @@ export function GameScreen({ onHome }: { onHome?: () => void }) {
   const hintLevel = useGame((s) => s.game?.hintLevel ?? 0)
   const won = useGame((s) => s.game?.status === 'won')
   const elapsed = useGame((s) => (s.game?.status === 'won' ? s.game.elapsed : 0))
+  const showTimer = useProgress((s) => s.settings.showTimer)
 
   // One engine pass per board change (not per selection or tick).
   const { step, state } = useMemo(() => {
@@ -48,7 +50,7 @@ export function GameScreen({ onHome }: { onHome?: () => void }) {
         )}
         <span className="game-meta">
           <span>{level}</span>
-          <Timer />
+          {showTimer && <Timer />}
         </span>
       </header>
       <main className="game-main">
