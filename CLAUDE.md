@@ -57,11 +57,12 @@ Cells are indexed 0–80 in code (`i = r*9 + c`, 0-based). Everything shown to t
 - `src/engine/generate.ts` · carve (symmetric pairs, level-capped) + climb (local search) → generate(rng, level)
 - `src/engine/generate.slow.test.ts` · 20-puzzle + Expert-timing generator checks (test:slow only)
 - `src/engine/testing.ts` · test-only helpers for hand-made candidate grids
-- `scripts/gen-bank.ts` · `npm run gen:bank [-- n]` → public/puzzles.json (Node ≥ 22.18, not yet run)
+- `scripts/gen-bank.ts` · `npm run gen:bank [-- n]` → public/puzzles.json (Node ≥ 22.18)
+- `public/puzzles.json` · bank: 160 puzzles (40/level), verified by `src/engine/bank.test.ts`
 
 ## State Log (newest first, max 8 lines, each ≤ 1 line)
-- Phase 1 close: slow tests split out (npm test ~7 s), CI runs both. Bank STILL missing: user must run `npm run gen:bank`.
-- Phase 1 engine done except bank not generated (run `npm run gen:bank`). 63 tests green; START + XY fixtures pass.
+- Direction picked: C "Depth" — 9° resting tilt → 3° on input, back after 4 s; top row ≥ 92% size; off on phones. /lab deleted.
+- Phase 1 complete: bank 160 (40/level) committed + tested; slow generator tests in `npm run test:slow`, CI runs both.
 - Decision: engine imports use `.ts` extensions so gen-bank runs on plain `node` (no tsx dependency).
 - Decision: generator adds a local-search climb; greedy carving alone gave ~0% Hard. Hard ≈ 2–3 s/puzzle, Expert ≈ 0.3 s.
 - Decision: grade ranks by ladder order, not weight (hiddenPair and nakedTriple both weigh 3).
