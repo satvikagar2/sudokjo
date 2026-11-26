@@ -1,0 +1,9 @@
+/* the r3f canvas wrapper: fixed behind the app (inline style), fades in once loaded */
+.scene {
+  animation: scene-in calc(var(--dur-slow) * 3) var(--ease-out) both;
+}
+@keyframes scene-in {
+  from {
+    opacity: 0;
+  }
+}

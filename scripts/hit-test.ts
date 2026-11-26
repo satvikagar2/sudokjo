@@ -4,7 +4,7 @@
 // Browser: $BROWSER, else Edge/Chrome at their usual paths. Exits 1 and lists covered cells on failure.
 // Talks to the browser over the DevTools protocol with Node's built-in WebSocket (no dependency).
 import { spawn, spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -157,10 +157,20 @@ try {
       if (process.env.HIT_CSS)
         await evaluate(`(() => { const s = document.createElement('style'); s.textContent = ${JSON.stringify(process.env.HIT_CSS)}; document.head.append(s); return true })()`)
       await wait(1200) // springs settle (tilt rest, coach sheet, hint lift)
+      // diagnosis aid: HIT_SHOT=dir saves a PNG of each state
+      if (process.env.HIT_SHOT) {
+        const shot = (await send('Page.captureScreenshot', { format: 'png' })) as { data: string }
+        const name = `${w}x${h}-${st.name.replace(/\W+/g, '-')}.png`
+        writeFileSync(join(process.env.HIT_SHOT, name), Buffer.from(shot.data, 'base64'))
+      }
       const hits = await evaluate<Hit[]>(PROBE)
       const bad = hits.filter((x) => !x.ok)
       const tag = `${w}×${h} ${st.name}`
-      console.log(`${bad.length === 0 ? 'ok  ' : 'FAIL'} ${tag}${bad.length ? `: ${bad.length} covered` : ''}`)
+      // the lazy 3D backdrop must be mounted (when allowed) and still never cover a cell
+      const scene = await evaluate<string>(
+        `document.querySelector('.scene canvas') ? '3D on' : '3D off'`,
+      )
+      console.log(`${bad.length === 0 ? 'ok  ' : 'FAIL'} ${tag} [${scene}]${bad.length ? `: ${bad.length} covered` : ''}`)
       for (const b of bad) {
         const line = `  ${b.cell} @${b.x},${b.y}${b.offscreen ? ' (off-screen)' : ''} → ${b.top}`
         console.log(line)

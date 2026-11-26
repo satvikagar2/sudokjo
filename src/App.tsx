@@ -5,6 +5,7 @@ import './App.css'
 import type { Level } from './engine/types.ts'
 import { loadBank, pickPuzzle } from './state/bank.ts'
 import type { BankPuzzle } from './state/game.ts'
+import { Backdrop } from './ui/Backdrop.tsx'
 import { useGame } from './state/gameStore.ts'
 import { useProgress } from './state/progressStore.ts'
 import { GameScreen } from './ui/GameScreen.tsx'
@@ -38,6 +39,7 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <Backdrop />
       <div className="app">
         {screen === 'game' && hasGame ? (
           <GameScreen

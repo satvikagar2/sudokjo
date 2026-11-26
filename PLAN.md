@@ -41,7 +41,7 @@ Each phase ends with `/test` then `/wrap`. Stretch ideas go in "Later", never in
       (Accepted 2026-11-26: at the XY-wing point the coach gives an easier, valid pointing step.)
 
 ## Phase 4 — 3D + motion (skill: motion-3d) · Opus if needed
-- [ ] Lazy r3f scene behind the board, pauses when tab hidden
+- [x] Lazy r3f scene behind the board, pauses when tab hidden
 - [ ] Board tilt toward pointer (≤ 4°), tile press springs, digit ink-in
 - [ ] Completion sequence; level-up moment when a new technique is first used
 - [ ] Reduced-motion + low-power fallback; 60 fps on a mid laptop, no jank on input
